@@ -96,7 +96,7 @@ export function HeroCinematic({ initialPlate, allLivePlates }: HeroCinematicProp
       {/* ============================================================== */}
       {/* 1. HERO SECTION: FULL-BLEED CINEMATIC 1080p BACKGROUND VIDEO    */}
       {/* ============================================================== */}
-      <section className="relative w-full min-h-[85svh] lg:min-h-[80dvh] flex flex-col justify-center items-center pt-[clamp(4.25rem,6.5svh,5.5rem)] pb-[clamp(1.5rem,3svh,2.5rem)] text-white overflow-hidden bg-[#08162B]">
+      <section className="relative w-full min-h-[100svh] lg:min-h-[80dvh] flex flex-col justify-center items-center pt-[clamp(4.25rem,6.5svh,5.5rem)] pb-[clamp(1.5rem,3svh,2.5rem)] text-white overflow-hidden bg-[#08162B]">
 
         {/* Background Video Layer: 100% crisp with ultra-subtle clarity tint */}
         <div
