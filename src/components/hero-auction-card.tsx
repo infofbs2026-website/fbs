@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import {
-  Radio,
   ArrowLeft,
   CheckCircle2,
   Clock,
@@ -227,8 +226,7 @@ export function HeroAuctionCard({
       : `/plates/${currentPlate.slug}`;
 
   // Plate letters & numbers formatting for titles
-  const arabicLetters = Array.isArray(currentPlate.lettersAr) ? currentPlate.lettersAr.join(' ') : currentPlate.lettersAr;
-  const plateTitleAr = `${arabicLetters} ${currentPlate.numbers}`;
+
 
   const isPausedState = isManualPaused || isHovered || isTouching;
 
@@ -246,7 +244,7 @@ export function HeroAuctionCard({
       <div className="absolute h-64 w-64 rounded-full bg-gold/10 blur-3xl pointer-events-none lg:end-4 -top-8" />
 
       {/* Main Glassmorphic Auction Card (Authentic Apple visionOS Frosted Glass) */}
-      <div id="hero-auction-card" className="relative w-full max-w-[min(21.5rem,calc(100vw-2.5rem))] xl:max-w-[22rem] lg:h-full mx-auto rounded-2xl sm:rounded-3xl border border-white/20 bg-gradient-to-b from-white/[0.09] via-white/[0.03] to-slate-950/45 backdrop-blur-2xl p-3 sm:p-3.5 xl:p-4 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.28)] transition-all duration-300 flex flex-col justify-between hover:border-white/30">
+      <div id="hero-auction-card" className="relative w-full max-w-full lg:max-w-[21.5rem] xl:max-w-[22rem] lg:h-full mx-auto rounded-2xl sm:rounded-3xl border border-white/20 bg-[#08162B]/75 backdrop-blur-2xl p-3 sm:p-3.5 xl:p-4 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.28)] transition-all duration-300 flex flex-col justify-between hover:border-white/30">
         
         {/* Top Slim Golden Progress Line (Visual Rotation Bar, Turns Amber When Paused) */}
         {platesPool.length > 1 && !isEnded && (
@@ -332,7 +330,7 @@ export function HeroAuctionCard({
         {/* Bottom Section: Elevated Frosted Price/Timer Ticker + Direct Auction CTA */}
         <div className="w-full space-y-2 sm:space-y-2.5 mt-auto">
           {/* Elevated Frosted Price & Countdown Shelf */}
-          <div className="rounded-xl border border-white/15 bg-white/[0.06] backdrop-blur-xl p-2 sm:p-2.5 shadow-[inset_0_1px_1px_rgba(255,255,255,0.2),0_8px_20px_rgba(0,0,0,0.35)]">
+          <div className="rounded-xl bg-white/[0.04] p-2 sm:p-2.5">
             <div className="grid grid-cols-[0.86fr_auto_1.14fr] items-center gap-1.5">
               {/* Price Column: Centered with Icon & Label */}
               <div className="flex flex-col items-center justify-center text-center px-1">
@@ -401,11 +399,9 @@ export function HeroAuctionCard({
                 href={auctionUrl}
                 className="group btn btn-gold w-full h-[40px] sm:h-[44px] rounded-xl flex items-center justify-center gap-1.5 sm:gap-2 text-xs sm:text-[13px] font-black shadow-lg shadow-gold/25 hover:shadow-gold/45 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer px-2"
               >
-                <Radio className="w-3.5 h-3.5 text-navy animate-pulse shrink-0" />
-                <span className="whitespace-nowrap">دخول مزاد اللوحة الآن</span>
-                <span className="text-[10.5px] font-bold text-navy/80 ps-0.5 truncate max-w-[90px] sm:max-w-none" dir="rtl">
-                  ({plateTitleAr})
-                </span>
+                
+                <span className="whitespace-nowrap">دخول المزاد</span>
+                
                 <ArrowLeft className="w-3.5 h-3.5 text-navy/90 transition-transform duration-300 group-hover:-translate-x-1 shrink-0" />
               </Link>
             ) : (
@@ -414,7 +410,7 @@ export function HeroAuctionCard({
                 className="group w-full h-[40px] sm:h-[44px] rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 flex items-center justify-center gap-2 text-xs font-bold transition-all cursor-pointer shadow-xs px-2"
               >
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span className="truncate">تفاصيل اللوحة وترسية المزاد ({plateTitleAr})</span>
+                <span className="truncate">تفاصيل المزاد</span>
                 <ArrowLeft className="w-3.5 h-3.5 text-slate-400 transition-transform duration-300 group-hover:-translate-x-1 shrink-0" />
               </Link>
             )}
