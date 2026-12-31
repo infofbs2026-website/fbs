@@ -83,6 +83,16 @@ export function HeroCinematic({ initialPlate, allLivePlates, hasAnnouncement }: 
   }, [skipToRevealed]);
 
   const isFullyRevealed = stage >= 4;
+  const exploreAuctionsLink = (
+    <Link
+      href="/auctions"
+      className="pf-control group btn btn-gold h-12 min-h-[44px] w-full gap-2 px-4 text-[14px] font-bold"
+    >
+      <Gavel size={16} className="shrink-0 transition-transform group-hover:-rotate-12" />
+      <span>استكشف المزادات<span className="hero-live-word"> الحية</span></span>
+      <ArrowLeft size={16} className="shrink-0 transition-transform group-hover:-translate-x-1" />
+    </Link>
+  );
 
   return (
     <div className="relative w-full bg-[#08162B] overflow-hidden [overflow-anchor:none]">
@@ -139,7 +149,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, hasAnnouncement }: 
             <h1 className="text-[clamp(40px,3.6vw,56px)] font-bold leading-[1.25] tracking-tight text-white drop-shadow-md">
               لوحتك الاستثنائية
               <br />
-              <span>تبدأ من هنا.</span>
+              <span>تبدأ من هنا</span>
             </h1>
             <p
               className={`mt-4 text-balance text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] transition-all duration-700 ease-out ${stage >= 2
@@ -147,7 +157,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, hasAnnouncement }: 
                 : 'opacity-0 translate-y-6 pointer-events-none'
               }`}
             >
-              اكتشف أندر لوحات المركبات في المملكة عبر المزادات المباشرة.
+              اكتشف أندر لوحات المركبات في المملكة عبر المزادات المباشرة
             </p>
 
             <div
@@ -156,14 +166,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, hasAnnouncement }: 
                 : 'opacity-0 translate-y-6 pointer-events-none'
               }`}
             >
-              <Link
-                href="/auctions"
-                className="pf-control group btn btn-gold h-12 min-h-[44px] w-full gap-2 px-4 text-[14px] font-bold"
-              >
-                <Gavel size={16} className="shrink-0 transition-transform group-hover:-rotate-12" />
-                <span>استكشف المزادات<span className="hero-live-word"> الحية</span></span>
-                <ArrowLeft size={16} className="shrink-0 transition-transform group-hover:-translate-x-1" />
-              </Link>
+              {exploreAuctionsLink}
             </div>
           </div>
 
@@ -178,6 +181,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, hasAnnouncement }: 
                 key={allLivePlates.map(p => `${p.auction?.id}:${p.auction?.version}`).join(',')}
                 initialPlate={initialPlate}
                 allLivePlates={allLivePlates}
+                mobileAction={exploreAuctionsLink}
               />
             )}
           </div>

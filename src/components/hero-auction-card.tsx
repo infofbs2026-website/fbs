@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useRef, useState, type TouchEvent } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Pause, Play } from 'lucide-react';
 import { PlateVisualizer } from '@/components/ui';
@@ -12,6 +12,7 @@ import { applyHeroSnapshot, liveHeroQueue } from './hero-auctions';
 interface HeroAuctionCardProps {
   initialPlate: MarketplacePlate;
   allLivePlates: MarketplacePlate[];
+  mobileAction: ReactNode;
 }
 
 function splitCountdown(seconds: number | null) {
@@ -23,7 +24,7 @@ function splitCountdown(seconds: number | null) {
   }));
 }
 
-export function HeroAuctionCard({ initialPlate, allLivePlates }: HeroAuctionCardProps) {
+export function HeroAuctionCard({ initialPlate, allLivePlates, mobileAction }: HeroAuctionCardProps) {
   const [plates, setPlates] = useState<MarketplacePlate[]>(() =>
     liveHeroQueue([initialPlate, ...allLivePlates], initialPlate.auction?.id, null)
   );
@@ -258,14 +259,16 @@ export function HeroAuctionCard({ initialPlate, allLivePlates }: HeroAuctionCard
 
       <Link
         href={auctionUrl}
-        aria-label={`دخول المزاد للوحة ${title}`}
         onFocus={() => setLinkFocused(true)}
         onBlur={() => setLinkFocused(false)}
         className="group btn btn-gold w-full min-h-[44px] items-center justify-center gap-2 px-4 text-[14px] font-bold"
       >
-        دخول المزاد
+        <span className="lg:hidden">تفاصيل المزاد</span>
+        <span className="hidden lg:inline">دخول المزاد</span>
+        <span className="sr-only"> للوحة {title}</span>
         <ArrowLeft size={16} className="shrink-0 transition-transform group-hover:-translate-x-1" />
       </Link>
+      <div className="hero-mobile-action mt-2 lg:hidden">{mobileAction}</div>
     </div>
   );
 }
