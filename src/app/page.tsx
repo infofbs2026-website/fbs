@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic';
-import { liveHeroQueue } from '@/components/hero-auctions';
+import { liveHeroQueue, pastHeroQueue } from '@/components/hero-auctions';
 import { HeroCinematic } from '@/components/hero-cinematic';
 import { HomeEndingSoon } from '@/components/home/home-ending-soon';
 import { getMarketplace } from '@/modules/marketplace/service';
@@ -38,12 +38,20 @@ export const revalidate = 60;
 async function getHomeAuctions() {
   const market = await getMarketplace({ auctionStatus: 'LIVE', pageSize: 12 });
   const liveAuctions = market.plates.filter(p => p.auction?.status === 'LIVE');
-  // Filter the server-rendered hero as well, before the client timer starts.
-  return { liveAuctions, heroAuctions: liveHeroQueue(liveAuctions, undefined, Date.now()) };
+  const asOf = Date.now();
+  const heroAuctions = liveHeroQueue(liveAuctions, undefined, asOf);
+  // Some listings still carry LIVE after their deadline. Show their details
+  // only when the active queue is empty. Never reopen bidding on them.
+  let pastAuctions = pastHeroQueue(liveAuctions, undefined, asOf);
+  if (!heroAuctions.length && !pastAuctions.length && market.available) {
+    const history = await getMarketplace({ auctionStatus: 'COMPLETED', pageSize: 12 });
+    pastAuctions = pastHeroQueue(history.plates, undefined, asOf);
+  }
+  return { liveAuctions, heroAuctions, pastAuctions, asOf };
 }
 
 export default async function Home() {
-  const [{ liveAuctions, heroAuctions }, store, siteSettings] = await Promise.all([
+  const [{ liveAuctions, heroAuctions, pastAuctions, asOf }, store, siteSettings] = await Promise.all([
     getHomeAuctions(),
     getMarketplace({ auctionStatus: 'DIRECT', pageSize: 8 }),
     getSiteSettings(),
@@ -56,7 +64,9 @@ export default async function Home() {
       {/* ============================================================== */}
       <HeroCinematic
         hasAnnouncement={Boolean(siteSettings.announcementEnabled && siteSettings.announcementText.trim())}
-        initialPlate={heroAuctions[0]}
+        initialPlate={heroAuctions[0] ?? pastAuctions[0]}
+        pastAuctions={pastAuctions}
+        asOf={asOf}
         allLivePlates={heroAuctions}
       />
 

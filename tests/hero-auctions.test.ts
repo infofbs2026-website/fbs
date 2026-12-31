@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyHeroSnapshot, liveHeroQueue } from '@/components/hero-auctions';
+import { applyHeroSnapshot, liveHeroQueue, pastHeroQueue } from '@/components/hero-auctions';
 import { fallbackPlates } from '@/modules/marketplace/mock-data';
 import type { MarketplacePlate } from '@/modules/marketplace/types';
 import type { AuctionSnapshot } from '@/modules/realtime/types';
@@ -38,11 +38,21 @@ describe('hero auction carousel', () => {
     expect(liveHeroQueue(plates, 'c', now + 2000).map(p => p.id)).toEqual(['c', 'b']);
   });
 
-  it('wraps to a remaining auction and hides the card when the last one closes', () => {
+  it('wraps to a remaining auction and switches to read-only slides when the last one closes', () => {
     const order = [plates[1], plates[2], plates[0]];
     expect(liveHeroQueue(order, 'a', now + 2000)[0].id).toBe('b');
     expect(liveHeroQueue(order, 'a', now + 10000).map(p => p.id)).toEqual(['c']);
     expect(liveHeroQueue(order, 'c', now + 20000)).toEqual([]);
+    expect(pastHeroQueue(order, 'c', now + 20000).map(p => p.id)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('skips cancelled, paused, invalid, duplicate and still active entries in history', () => {
+    const history = [
+      plate('past', -10), plate('past', -5), plate('closed', 1, 'ENDED'),
+      plate('cancelled', -10, 'CANCELLED'), plate('paused', -10, 'PAUSED'),
+      { ...plates[0], auction: { ...plates[0].auction!, endsAt: '' } }, ...plates,
+    ];
+    expect(pastHeroQueue(history, undefined, now).map(p => p.id)).toEqual(['past', 'closed']);
   });
 
   it('keeps the extended deadline and price across slides and ignores stale snapshots', () => {

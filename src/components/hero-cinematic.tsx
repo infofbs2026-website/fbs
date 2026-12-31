@@ -10,9 +10,11 @@ interface HeroCinematicProps {
   initialPlate?: MarketplacePlate;
   hasAnnouncement?: boolean;
   allLivePlates: MarketplacePlate[];
+  pastAuctions: MarketplacePlate[];
+  asOf: number;
 }
 
-export function HeroCinematic({ initialPlate, allLivePlates, hasAnnouncement }: HeroCinematicProps) {
+export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf, hasAnnouncement }: HeroCinematicProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   // Keep the header reveal, description, actions and carousel in sync.
@@ -176,14 +178,14 @@ export function HeroCinematic({ initialPlate, allLivePlates, hasAnnouncement }: 
               : 'opacity-0 translate-y-4 scale-98 pointer-events-none'
             }`}
           >
-            {initialPlate && (
-              <HeroAuctionCard
-                key={allLivePlates.map(p => `${p.auction?.id}:${p.auction?.version}`).join(',')}
-                initialPlate={initialPlate}
-                allLivePlates={allLivePlates}
-                mobileAction={exploreAuctionsLink}
-              />
-            )}
+            <HeroAuctionCard
+              key={allLivePlates.map(p => `${p.auction?.id}:${p.auction?.version}:${p.auction?.endsAt}`).join(',')}
+              initialPlate={initialPlate}
+              allLivePlates={allLivePlates}
+              pastAuctions={pastAuctions}
+              asOf={asOf}
+              mobileAction={exploreAuctionsLink}
+            />
           </div>
         </div>
       </section>

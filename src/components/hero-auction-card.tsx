@@ -7,10 +7,12 @@ import { PlateVisualizer } from '@/components/ui';
 import { SarSymbol, formatEnglishAmount } from '@/components/sar-symbol';
 import type { MarketplacePlate } from '@/modules/marketplace/types';
 import type { AuctionSnapshot } from '@/modules/realtime/types';
-import { applyHeroSnapshot, liveHeroQueue } from './hero-auctions';
+import { applyHeroSnapshot, liveHeroQueue, pastHeroQueue } from './hero-auctions';
 
 interface HeroAuctionCardProps {
-  initialPlate: MarketplacePlate;
+  initialPlate?: MarketplacePlate;
+  pastAuctions: MarketplacePlate[];
+  asOf: number;
   allLivePlates: MarketplacePlate[];
   mobileAction: ReactNode;
 }
@@ -24,11 +26,9 @@ function splitCountdown(seconds: number | null) {
   }));
 }
 
-export function HeroAuctionCard({ initialPlate, allLivePlates, mobileAction }: HeroAuctionCardProps) {
-  const [plates, setPlates] = useState<MarketplacePlate[]>(() =>
-    liveHeroQueue([initialPlate, ...allLivePlates], initialPlate.auction?.id, null)
-  );
-  const [selectedId, setSelectedId] = useState(initialPlate.auction?.id);
+export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asOf, mobileAction }: HeroAuctionCardProps) {
+  const [plates, setPlates] = useState(allLivePlates);
+  const [selectedId, setSelectedId] = useState(initialPlate?.auction?.id);
   const [now, setNow] = useState<number | null>(null);
   const clockOffset = useRef(0);
   const [manualPause, setManualPause] = useState(false);
@@ -37,9 +37,11 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, mobileAction }: H
   const [linkFocused, setLinkFocused] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const paused = manualPause || hovered || touching || linkFocused;
-  const queue = liveHeroQueue(plates, selectedId, now);
+  const live = liveHeroQueue(plates, selectedId, now ?? asOf);
+  const ended = live.length === 0;
+  const queue = ended ? pastHeroQueue([...plates, ...pastAuctions], selectedId, now ?? asOf) : live;
   const current = queue[0];
-  const auctionId = current?.auction.id;
+  const auctionId = live[0]?.auction.id;
   const [flashId, setFlashId] = useState<string | null>(null);
 
   // Absolute deadlines also catch up after a background tab or a locked phone.
@@ -145,11 +147,18 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, mobileAction }: H
     return () => controller.abort();
   }, [elapsed]);
 
-  if (!current) return null;
+  if (!current) {
+    return (
+      <div id="hero-auction-card" className="w-full rounded-2xl border border-white/20 bg-[#08162B]/75 p-4 text-center backdrop-blur-2xl">
+        <p className="my-3 text-sm text-slate-100">لا توجد مزادات متاحة للعرض حاليًا</p>
+        <div className="hero-mobile-action mt-2 lg:hidden">{mobileAction}</div>
+      </div>
+    );
+  }
 
   const { auction } = current;
   const timeLeft = now === null ? null : Math.ceil((Date.parse(auction.endsAt) - now) / 1000);
-  const auctionUrl = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(auction.id)
+  const auctionUrl = !ended && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(auction.id)
     ? `/auction-room/${auction.id}`
     : `/plates/${current.slug}`;
   const title = `${current.lettersAr.join(' ')} ${current.numbers}`;
@@ -172,7 +181,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, mobileAction }: H
     <div
       id="hero-auction-card"
       role="region"
-      aria-label="المزادات المباشرة"
+      aria-label={ended ? 'المزادات المنتهية' : 'المزادات المباشرة'}
       className="relative w-full touch-pan-y overflow-hidden rounded-2xl border border-white/20 bg-[#08162B]/75 px-4 pb-4 pt-1 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6)] backdrop-blur-2xl transition-colors duration-300 hover:border-white/30 sm:px-6"
       onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }}
       onPointerLeave={() => setHovered(false)}
@@ -188,7 +197,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, mobileAction }: H
       {multiple && (
         <div className="absolute inset-x-4 top-0 h-[2px] overflow-hidden bg-white/10 motion-reduce:hidden" aria-hidden="true">
           <div
-            key={auction.id}
+            key={`${auction.id}-${ended ? 'past' : 'live'}`}
             className="h-full bg-gold"
             style={{ animation: 'introProgress 3200ms linear forwards', animationPlayState: paused ? 'paused' : 'running' }}
             onAnimationEnd={() => { if (queue[1]) setSelectedId(queue[1].auction.id); }}
@@ -197,10 +206,14 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, mobileAction }: H
       )}
 
       <div className="flex min-h-[44px] items-center justify-between">
-        <span className="inline-flex items-center gap-2 text-[14px] font-bold text-emerald-300">
-          <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
-          مزاد مباشر
-        </span>
+        {ended ? (
+          <span className="text-[14px] font-bold text-gold-light">مزاد منتهٍ</span>
+        ) : (
+          <span className="inline-flex items-center gap-2 text-[14px] font-bold text-emerald-300">
+            <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
+            مزاد مباشر
+          </span>
+        )}
         {multiple && (
           <button
             type="button"
@@ -234,27 +247,29 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, mobileAction }: H
         />
       </div>
 
-      <div className={`hero-bid-details my-4 grid items-center gap-2 rounded-xl bg-white/[0.04] py-2 text-center ${amount.length > 11 ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(132px,1.1fr)]'}`}>
+      <div className={`hero-bid-details my-4 grid items-center gap-2 rounded-xl bg-white/[0.04] py-2 text-center ${ended || amount.length > 11 ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(132px,1.1fr)]'}`}>
         <div className="min-w-0">
-          <p className="text-[12px] font-semibold text-slate-200">{auction.bidCount ? 'أعلى مزايدة' : 'سعر البداية'}</p>
+          <p className="text-[12px] font-semibold text-slate-200">{auction.bidCount ? (ended ? 'آخر مزايدة' : 'أعلى مزايدة') : 'سعر البداية'}</p>
           <div className={`mt-1 flex items-center justify-center gap-1 font-norwester tabular-nums transition-colors ${amount.length > 8 ? 'text-[16px]' : 'text-[20px]'} ${flashId === auction.id ? 'text-gold' : 'text-white'}`}>
             <span dir="ltr">{amount}</span>
             <SarSymbol ariaHidden={false} className="size-4 shrink-0 text-gold" />
           </div>
         </div>
-        <div className={amount.length > 11 ? '' : 'border-s border-white/20 ps-2'}>
-          <p className="text-[12px] font-semibold text-slate-200">الوقت المتبقي</p>
-          <div className="mt-1 grid grid-cols-4" dir="ltr" role="timer">
-            {splitCountdown(timeLeft).map(unit => (
-              <div key={unit.label} className="flex flex-col items-center gap-1">
-                <span className="text-[12px] leading-none text-gold-light">{unit.label}</span>
-                <span className={`font-norwester text-[16px] leading-none tabular-nums ${timeLeft !== null && timeLeft < 600 ? 'text-red-300' : 'text-white'}`}>
-                  {unit.value}
-                </span>
-              </div>
-            ))}
+        {!ended && (
+          <div className={amount.length > 11 ? '' : 'border-s border-white/20 ps-2'}>
+            <p className="text-[12px] font-semibold text-slate-200">الوقت المتبقي</p>
+            <div className="mt-1 grid grid-cols-4" dir="ltr" role="timer">
+              {splitCountdown(timeLeft).map(unit => (
+                <div key={unit.label} className="flex flex-col items-center gap-1">
+                  <span className="text-[12px] leading-none text-gold-light">{unit.label}</span>
+                  <span className={`font-norwester text-[16px] leading-none tabular-nums ${timeLeft !== null && timeLeft < 600 ? 'text-red-300' : 'text-white'}`}>
+                    {unit.value}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <Link
@@ -263,8 +278,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, mobileAction }: H
         onBlur={() => setLinkFocused(false)}
         className="group btn btn-gold w-full min-h-[44px] items-center justify-center gap-2 px-4 text-[14px] font-bold"
       >
-        <span className="lg:hidden">تفاصيل المزاد</span>
-        <span className="hidden lg:inline">دخول المزاد</span>
+        <span>{ended ? 'تفاصيل المزاد' : 'دخول المزاد'}</span>
         <span className="sr-only"> للوحة {title}</span>
         <ArrowLeft size={16} className="shrink-0 transition-transform group-hover:-translate-x-1" />
       </Link>

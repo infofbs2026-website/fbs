@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 const market = vi.hoisted(() => vi.fn());
 vi.mock('@/modules/marketplace/service', () => ({ getMarketplace: market }));
 vi.mock('next/dynamic', () => ({ default: () => () => null }));
+import { renderToStaticMarkup } from 'react-dom/server';
+import { fallbackPlates } from '@/modules/marketplace/mock-data';
 import Home from '@/app/page';
 
 describe('home inventory', () => {
@@ -19,5 +21,58 @@ describe('home inventory', () => {
     expect((hero?.props?.initialPlate as {id:string}).id).toBe('auction');
     expect(hero?.props?.allLivePlates).toHaveLength(1);
     expect((store?.props?.liveAuctions as Array<{id:string}>).map(plate => plate.id)).toEqual(['store']);
+  });
+
+  it('prioritizes the active auction and links to its own room in a mixed inventory', async () => {
+    const room = '01234567-89ab-4def-8123-456789abcdef';
+    const mixed = fallbackPlates.slice(0, 2).map((plate, i) => ({
+      ...plate, auction: { ...plate.auction!, id: i ? room : 'old', status: 'LIVE',
+        endsAt: new Date(Date.now() + (i ? 60000 : -60000)).toISOString() },
+    }));
+    market.mockImplementation(async ({ auctionStatus }: { auctionStatus: string }) => ({
+      available: true, plates: auctionStatus === 'LIVE' ? mixed : [],
+    }));
+    const result = await Home();
+    const html = renderToStaticMarkup(result.props.children[0]);
+    expect(html).toContain('دخول المزاد');
+    expect(html).toContain('role="timer"');
+    expect(html).toContain(`href="/auction-room/${room}"`);
+    expect(html).not.toContain('مزاد منتهٍ');
+  });
+
+  it('renders the carousel and details instead of bidding when every deadline has elapsed', async () => {
+    const expired = fallbackPlates.slice(0, 2).map(plate => ({
+      ...plate, auction: { ...plate.auction!, status: 'LIVE', endsAt: '2025-01-01T00:00:00Z' },
+    }));
+    market.mockImplementation(async ({ auctionStatus }: { auctionStatus: string }) => ({
+      available: true, plates: auctionStatus === 'LIVE' ? expired : [],
+    }));
+    const result = await Home();
+    const html = renderToStaticMarkup(result.props.children[0]);
+    const card = html.slice(html.indexOf('id="hero-auction-card"'));
+    expect(html).toContain('id="hero-auction-card"');
+    expect(card).toContain('مزاد منتهٍ');
+    expect(card).toContain('إيقاف عرض المزادات');
+    expect(card).toContain('تفاصيل المزاد');
+    expect(card).toContain('href="/plates/fbs-1"');
+    expect(card).toContain('href="/auctions"');
+    expect(card).not.toContain('دخول المزاد');
+    expect(card).not.toContain('role="timer"');
+    expect(card).not.toContain('/auction-room/');
+  });
+
+  it('keeps the card after listings have moved to completed, and even when history is empty', async () => {
+    const sample = fallbackPlates[0];
+    const completed = { ...sample, auction: { ...sample.auction!, status: 'COMPLETED' } };
+    for (const plates of [[completed], []]) {
+      market.mockImplementation(async ({ auctionStatus }: { auctionStatus: string }) => ({
+        available: true, plates: auctionStatus === 'COMPLETED' ? plates : [],
+      }));
+      const result = await Home();
+      const html = renderToStaticMarkup(result.props.children[0]);
+      expect(html).toContain('id="hero-auction-card"');
+      expect(html).toContain(plates.length ? 'تفاصيل المزاد' : 'لا توجد مزادات متاحة');
+      expect(html).not.toContain('دخول المزاد');
+    }
   });
 });
