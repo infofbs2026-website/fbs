@@ -2,27 +2,20 @@
 
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import {
-  Gavel,
-  ArrowLeft
-} from 'lucide-react';
+import { Gavel, ArrowLeft } from 'lucide-react';
 import { HeroAuctionCard } from '@/components/hero-auction-card';
 import type { MarketplacePlate } from '@/modules/marketplace/types';
 
 interface HeroCinematicProps {
   initialPlate?: MarketplacePlate;
+  hasAnnouncement?: boolean;
   allLivePlates: MarketplacePlate[];
 }
 
-export function HeroCinematic({ initialPlate, allLivePlates }: HeroCinematicProps) {
+export function HeroCinematic({ initialPlate, allLivePlates, hasAnnouncement }: HeroCinematicProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
-  // Staged Choreographed Sequence:
-  // stage 0: Video playing (0ms - 1800ms)
-  // stage 1: Eyebrow badge floats in (1800ms)
-  // stage 2: Headline & Subtitle fade in (2150ms)
-  // stage 3: Action Buttons appear (2550ms)
-  // stage 4: Auction Card glides in from side (2950ms)
+  // Keep the header reveal, description, actions and carousel in sync.
   const [stage, setStage] = useState(0);
   const revealedRef = useRef(false);
 
@@ -96,7 +89,10 @@ export function HeroCinematic({ initialPlate, allLivePlates }: HeroCinematicProp
       {/* ============================================================== */}
       {/* 1. HERO SECTION: FULL-BLEED CINEMATIC 1080p BACKGROUND VIDEO    */}
       {/* ============================================================== */}
-      <section className="relative w-full min-h-[100svh] lg:min-h-[80dvh] flex flex-col justify-center items-center pt-[clamp(4.25rem,6.5svh,5.5rem)] pb-[clamp(1.5rem,3svh,2.5rem)] text-white overflow-hidden bg-[#08162B]">
+      <section
+        data-announcement={hasAnnouncement || undefined}
+        className="fbs-home-hero relative flex w-full flex-col items-center justify-center overflow-hidden bg-[#08162B] text-white"
+      >
 
         {/* Background Video Layer: 100% crisp with ultra-subtle clarity tint */}
         <div
@@ -138,86 +134,52 @@ export function HeroCinematic({ initialPlate, allLivePlates }: HeroCinematicProp
           </div>
         )}
 
-        {/* ============================================================== */}
-        {/* 3. HERO CONTENT GRID: Vertically & Horizontally Aligned       */}
-        {/* ============================================================== */}
-        <div className="hero-container relative z-10 hero-grid-layout my-auto">
-
-          {/* Right Column (RTL start): Headline, Subtitle, CTAs, Search Bar */}
-          <div id="hero-content-column" className="flex flex-col justify-between items-center lg:items-start min-w-0 w-full lg:w-[30rem] xl:w-[33rem] max-w-[34rem] lg:shrink-0 py-0.5">
-            <div className="w-full">
-              {/* STAGE 2: Commanding Luxury Headline & Subtitle */}
-              <div
-                className={`transition-all duration-700 ease-out delay-75 w-full ${stage >= 2
-                  ? 'opacity-100 translate-y-0'
-                  : 'opacity-0 translate-y-6 pointer-events-none'
-                  }`}
-              >
-                <h1 className="mt-3 sm:mt-4 lg:mt-5 text-[clamp(1.75rem,3.5vw,2.25rem)] lg:text-[clamp(2.35rem,2.2vw+0.5rem,3.2rem)] xl:text-[clamp(2.65rem,2.5vw+0.6rem,3.5rem)] font-black tracking-tight text-white drop-shadow-md text-center lg:text-start mx-auto lg:mx-0 w-full leading-[1.22]">
-                  لوحتك الاستثنائية
-                  <br />
-                  <span>تبدأ من هنا.</span>
-                </h1>
-              </div>
-
-              <div
-                className={`transition-all duration-700 ease-out delay-150 w-full ${stage >= 2
-                  ? 'opacity-100 translate-y-0'
-                  : 'opacity-0 translate-y-6 pointer-events-none'
-                  }`}
-              >
-                {/* Subtitle */}
-                <div className="relative mt-3 sm:mt-4 lg:mt-4.5 w-full max-w-[28rem] xl:max-w-[29rem] mx-auto lg:mx-0 text-center lg:text-start">
-                  <div
-                    className="absolute inset-0 -inset-y-2 rounded-2xl bg-[#040814]/40 blur-md pointer-events-none"
-                    aria-hidden="true"
-                  />
-                  <p
-                    className="pf-type-body relative font-medium text-slate-200 drop-shadow-sm text-center lg:text-start leading-[1.7]"
-                    style={{
-                      textShadow:
-                        '0 1px 3px rgba(0, 0, 0, 0.95), 0 3px 10px rgba(0, 0, 0, 0.9), 0 6px 20px rgba(0, 0, 0, 0.85)'
-                    }}
-                  >
-                    اكتشف أندر لوحات المركبات في المملكة عبر المزادات المباشرة.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* STAGE 3: Action Buttons */}
-            <div
-              className={`transition-all duration-700 ease-out w-full max-w-[28rem] xl:max-w-[29rem] mx-auto lg:mx-0 mt-5 sm:mt-6 lg:mt-7 ${stage >= 3
+        <div className="hero-grid-layout relative z-10">
+          <div id="hero-content-column" className="w-full min-w-0 text-center lg:text-start">
+            <h1 className="text-[clamp(40px,3.6vw,56px)] font-bold leading-[1.25] tracking-tight text-white drop-shadow-md">
+              لوحتك الاستثنائية
+              <br />
+              <span>تبدأ من هنا.</span>
+            </h1>
+            <p
+              className={`mt-4 text-balance text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] transition-all duration-700 ease-out ${stage >= 2
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-0 translate-y-6 pointer-events-none'
-                }`}
+              }`}
             >
-              {/* Action Buttons Row */}
-              <div className="flex flex-row items-center gap-2.5 sm:gap-3 w-full mx-auto lg:mx-0">
-                <Link
-                  href="/auctions"
-                  className="group btn btn-gold text-[13px] sm:text-[14px] font-black h-[42px] sm:h-[45px] w-full sm:flex-1 justify-center gap-2 shadow-xl shadow-gold/20 transition-all duration-300 hover:shadow-gold/35 hover:scale-[1.01] active:scale-[0.98] whitespace-nowrap px-3 sm:px-4"
-                >
-                  <Gavel className="w-3.5 h-3.5 text-navy shrink-0 transition-transform duration-300 group-hover:-rotate-12" />
-                  <span className="whitespace-nowrap">استكشف المزادات الحية</span>
-                  <ArrowLeft className="w-3 h-3 text-navy/80 shrink-0 transition-transform duration-300 group-hover:-translate-x-1" />
-                </Link>
-                
-              </div>
+              اكتشف أندر لوحات المركبات في المملكة عبر المزادات المباشرة.
+            </p>
+
+            <div
+              className={`pf-actions mx-auto mt-6 flex w-full items-center gap-2 transition-all duration-700 ease-out lg:mx-0 ${stage >= 3
+                ? 'opacity-100 translate-y-0'
+                : 'opacity-0 translate-y-6 pointer-events-none'
+              }`}
+            >
+              <Link
+                href="/auctions"
+                className="pf-control group btn btn-gold h-12 min-h-[44px] w-full gap-2 px-4 text-[14px] font-bold"
+              >
+                <Gavel size={16} className="shrink-0 transition-transform group-hover:-rotate-12" />
+                <span>استكشف المزادات<span className="hero-live-word"> الحية</span></span>
+                <ArrowLeft size={16} className="shrink-0 transition-transform group-hover:-translate-x-1" />
+              </Link>
             </div>
           </div>
 
-          {/* STAGE 4: Interactive Live Auction Card */}
           <div
-            className={`relative flex flex-col items-center justify-center transition-all duration-700 ease-out min-w-0 w-full lg:w-[21.5rem] xl:w-[22.5rem] max-w-[28rem] lg:max-w-[23rem] lg:shrink-0 lg:h-full lg:self-stretch ${stage >= 4
+            className={`hero-live-slot relative w-full min-w-0 transition-all duration-700 ease-out empty:hidden ${stage >= 4
               ? 'opacity-100 translate-y-0 scale-100'
               : 'opacity-0 translate-y-4 scale-98 pointer-events-none'
-              }`}
+            }`}
           >
-            {initialPlate && <HeroAuctionCard
-              initialPlate={initialPlate}
-              allLivePlates={allLivePlates}
-            />}
+            {initialPlate && (
+              <HeroAuctionCard
+                key={allLivePlates.map(p => `${p.auction?.id}:${p.auction?.version}`).join(',')}
+                initialPlate={initialPlate}
+                allLivePlates={allLivePlates}
+              />
+            )}
           </div>
         </div>
       </section>

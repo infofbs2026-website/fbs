@@ -207,30 +207,83 @@
     padding-inline: clamp(1.5rem, 3.5vw, 2.5rem);
   }
 
-  .hero-container {
-    margin-inline: auto;
-    width: 100%;
-    max-width: 1400px;
-    padding-inline: clamp(1.75rem, 8vw, 2.75rem);
+  .fbs-home-hero {
+    min-height: 100svh;
+    padding-block: clamp(96px, 13svh, 128px) 64px;
   }
 
   .hero-grid-layout {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: clamp(1.25rem, 2.5svh, 2rem);
-    width: 90%;
-    min-inline-size: 0;
+    gap: 24px;
+    width: min(calc(100% - 16px), 448px);
+    margin-inline: auto;
+  }
+
+  @media (max-width: 639px) {
+    /* The action and card share their original mobile measure. Give the Arabic
+       heading extra room at narrow widths without shrinking the whole page. */
+    .hero-grid-layout:has(#hero-auction-card) {
+      margin-block-end: auto;
+    }
+    .hero-live-slot,
+    #hero-content-column > .pf-actions,
+    #hero-content-column > p {
+      max-width: min(calc(100% - 16px), clamp(280px, 74vw, 448px));
+      margin-inline: auto;
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    /* Desktop mode on a portrait phone can report a very tall CSS viewport. */
+    .fbs-home-hero { min-height: min(100svh, 760px); padding-block-start: 96px; }
+    .hero-grid-layout { gap: 32px; }
   }
 
   @media (min-width: 1024px) {
-    .hero-grid-layout {
-      flex-direction: row;
-      justify-content: center;
-      align-items: stretch;
-      gap: clamp(2.5rem, 4.5vw, 8rem);
+    .fbs-home-hero {
+      min-height: 80dvh;
+      padding-block-start: 96px;
     }
+    .hero-grid-layout {
+      width: min(76vw, 1160px);
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .hero-grid-layout > #hero-content-column { max-width: 464px; }
+    .hero-live-slot { flex: 0 0 clamp(320px, 26vw, 360px); }
+  }
+
+  .fbs-home-hero:not(:has(#hero-auction-card)) {
+    min-height: min(65svh, 540px);
+  }
+
+  /* With no card the copy sits over the car's reflective front plate. */
+  .fbs-home-hero:not(:has(#hero-auction-card))::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgb(4 11 25 / 76%) 10%, transparent 75%);
+  }
+
+  .hero-grid-layout:not(:has(#hero-auction-card)) {
+    justify-content: center;
+  }
+
+  .hero-grid-layout:not(:has(#hero-auction-card)) > #hero-content-column {
+    text-align: center;
+  }
+
+  .fbs-home-hero:not(:has(#hero-auction-card)) .hero-live-word {
+    display: none;
+  }
+
+  .fbs-home-hero[data-announcement] {
+    padding-block-start: 128px;
   }
 
   .hero-video-cover {
@@ -577,6 +630,26 @@
 .font-norwester {
   font-family: 'Norwester', 'Oswald', sans-serif;
   letter-spacing: 0.05em;
+}
+
+/* Keep the auction clear of the floating actions on short phones. */
+@media (max-width: 639px) and (max-height: 660px) {
+  .fbs-home-hero:not([data-announcement]) { padding-block-start: 80px; }
+  .hero-grid-layout { gap: 16px; }
+  #hero-content-column > p { margin-top: 8px; }
+  #hero-content-column .pf-actions { margin-top: 16px; }
+  #hero-content-column .pf-control { height: 44px; }
+  #hero-auction-card { padding-bottom: 8px; }
+  #hero-auction-card .hero-plate { margin-top: 0; }
+  #hero-auction-card .hero-bid-details { margin-block: 8px; padding-block: 4px; }
+}
+
+@media (max-width: 639px) and (max-height: 620px) {
+  #hero-auction-card > a {
+    display: flex;
+    margin-inline: auto;
+    max-width: calc(100vw - 160px);
+  }
 }
 
 /* Custom Gradients & Shadows */
