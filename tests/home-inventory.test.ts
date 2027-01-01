@@ -69,6 +69,11 @@ describe('home inventory', () => {
     const card = html.slice(html.indexOf('id="hero-auction-card"'));
     expect(html).toContain('id="hero-auction-card"');
     expect(card).toContain('مزاد منتهٍ');
+    expect(card).toContain('data-hero-plate-stage');
+    expect(card).toContain('data-hero-plate-state="active"');
+    expect(card).toContain('data-hero-plate-state="standby" aria-hidden="true"');
+    expect(card).not.toContain('animate-plate-switch');
+
     expect(card).toContain('عدد المزايدات');
     expect(card).toContain('المزاد التالي');
     expect(card).toContain('إيقاف عرض المزادات');

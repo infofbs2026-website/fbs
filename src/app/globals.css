@@ -1279,3 +1279,44 @@ footer li a, footer a[href^="https://wa.me"] { min-block-size: 2.75rem; }
 @media (prefers-reduced-motion: reduce) {
   [data-fbs-editorial-motion="entered"] { animation: none !important; }
 }
+
+/* Reserved plate geometry: prepared SVG layers crossfade and slide, never collapse. */
+.hero-plate-stage {
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: 100%;
+  aspect-ratio: 520 / 110;
+  isolation: isolate;
+}
+.hero-plate-layer {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  translate: 12px 0;
+  pointer-events: none;
+  transition: opacity 660ms cubic-bezier(.22,.61,.36,1),
+              translate 720ms cubic-bezier(.22,.61,.36,1);
+}
+.hero-plate-layer[data-hero-plate-state="active"] {
+  z-index: 2;
+  opacity: 1;
+  translate: 0 0;
+}
+.hero-plate-layer[data-hero-plate-state="outgoing"] {
+  /* Keep the painted base until the incoming face is opaque. */
+  z-index: 1;
+  opacity: 1;
+  translate: 0 0;
+  transition: none;
+}
+.hero-plate-layer[data-hero-plate-state="standby"] {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-plate-layer { transition: none; translate: 0 0; }
+  .hero-plate-layer[data-hero-plate-state="outgoing"] { visibility: hidden; opacity: 0; }
+}

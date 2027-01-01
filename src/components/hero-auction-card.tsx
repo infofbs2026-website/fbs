@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import { memo, useEffect, useEffectEvent, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Pause, Play } from 'lucide-react';
 import { PlateVisualizer } from '@/components/ui';
 import { SarSymbol, formatEnglishAmount } from '@/components/sar-symbol';
 import type { MarketplacePlate } from '@/modules/marketplace/types';
 import type { AuctionSnapshot } from '@/modules/realtime/types';
-import { applyHeroSnapshot, liveHeroQueue, pastHeroQueue } from './hero-auctions';
+import { applyHeroSnapshot, liveHeroQueue, pastHeroQueue, type HeroPlate } from './hero-auctions';
 
 interface HeroAuctionCardProps {
   initialPlate?: MarketplacePlate;
@@ -16,6 +16,62 @@ interface HeroAuctionCardProps {
   allLivePlates: MarketplacePlate[];
   outOfView?: boolean;
   mobileAction: ReactNode;
+}
+
+const PreparedPlate = memo(PlateVisualizer);
+
+/**
+ * Reuse the current and adjacent SVGs. The outgoing artwork stays mounted
+ * while the prepared incoming artwork takes over inside one reserved stage.
+ * Auction selection, amount, countdown and links continue to use current.
+ */
+function HeroPlateStage({ current, queue }: { current: HeroPlate; queue: HeroPlate[] }) {
+  const [visual, setVisual] = useState<{ active: HeroPlate; previous: HeroPlate | null }>(
+    () => ({ active: current, previous: null })
+  );
+  if (visual.active.auction.id !== current.auction.id) {
+    setVisual({ active: current, previous: visual.active });
+  }
+  const candidates = [current, queue[1], queue[queue.length - 1], visual.previous]
+    .filter((plate): plate is HeroPlate => Boolean(plate));
+  const seen = new Set<string>();
+  const artwork = candidates.filter(plate => {
+    if (seen.has(plate.auction.id)) return false;
+    seen.add(plate.auction.id);
+    return true;
+  }).sort((a, b) => a.auction.id.localeCompare(b.auction.id));
+
+  return (
+    <div className="hero-plate hero-plate-stage mt-2" data-hero-plate-stage>
+      {artwork.map(plate => {
+        const active = plate.auction.id === current.auction.id;
+        const outgoing = !active && plate.auction.id === visual.previous?.auction.id;
+        return (
+          <div
+            key={plate.auction.id}
+            data-hero-plate-id={plate.auction.id}
+            data-hero-plate-state={active ? 'active' : outgoing ? 'outgoing' : 'standby'}
+            aria-hidden={active ? undefined : true}
+            className="hero-plate-layer"
+            onTransitionEnd={event => {
+              if (!active || event.target !== event.currentTarget || event.propertyName !== 'opacity') return;
+              setVisual(previous => previous.previous && previous.active.auction.id === current.auction.id
+                ? { ...previous, previous: null } : previous);
+            }}
+          >
+            <PreparedPlate
+              lettersAr={plate.lettersAr}
+              lettersEn={plate.lettersEn}
+              numbers={plate.numbers}
+              plateType={plate.type}
+              compact
+              dark
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 function splitCountdown(seconds: number | null) {
@@ -200,7 +256,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
           <div
             key={`${auction.id}-${ended ? 'past' : 'live'}`}
             className="h-full origin-right bg-gold"
-            style={{ animation: 'auction-progress 3200ms linear forwards', animationPlayState: paused ? 'paused' : 'running' }}
+            style={{ animation: 'auction-progress 5200ms linear forwards', animationPlayState: paused ? 'paused' : 'running' }}
             onAnimationEnd={() => { if (queue[1]) setSelectedId(queue[1].auction.id); }}
           />
         </div>
@@ -236,16 +292,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
         )}
       </div>
 
-      <div key={auction.id} className="hero-plate mt-2 flex w-full animate-plate-switch justify-center transition-transform duration-300 hover:scale-[1.02]">
-        <PlateVisualizer
-          lettersAr={current.lettersAr}
-          lettersEn={current.lettersEn}
-          numbers={current.numbers}
-          plateType={current.type}
-          compact
-          dark
-        />
-      </div>
+      <HeroPlateStage current={current} queue={queue} />
 
       <div className={`hero-bid-details my-3 grid items-center gap-2 rounded-lg bg-white/[0.045] py-2 text-center ${amount.length > 11 ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(132px,1.1fr)]'}`}>
         <div className="min-w-0">
