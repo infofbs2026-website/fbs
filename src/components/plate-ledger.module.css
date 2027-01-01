@@ -1,0 +1,155 @@
+.container {
+  container-type: inline-size;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #d9d7d1;
+  border-radius: 1rem;
+  background: white;
+  color: #14243c;
+}
+
+.table { width: 100%; }
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  column-gap: .75rem;
+  padding-inline: .75rem;
+}
+
+.header {
+  grid-template-areas: "plate price";
+  min-height: 48px;
+  background: #0e1c2e;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.plate { grid-area: plate; min-width: 0; }
+.type { grid-area: type; min-width: 0; font-weight: 600; }
+.status { grid-area: status; min-width: 0; }
+.price { grid-area: price; min-width: 0; text-align: end; }
+.tools { grid-area: tools; min-width: 0; }
+.action { grid-area: action; min-width: 0; justify-self: end; }
+
+.desktopHeader { display: none; }
+
+.row {
+  grid-template-areas: "plate price" "type status" "tools action";
+  row-gap: .25rem;
+  border-block-end: 1px solid #e8e7e2;
+  padding-block: .75rem .5rem;
+  font-size: 14px;
+}
+
+.row:last-child { border-block-end: 0; }
+
+.plateLink {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
+  max-width: 272px;
+  border-radius: .375rem;
+}
+.plateLink > * { width: 100%; min-width: 0; }
+
+.amount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .25rem;
+  font-size: clamp(16px, 4cqw, 20px);
+  line-height: 1.15;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #14243c;
+}
+
+.verified, .unverified, .upcoming, .bidCount {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.verified { color: #08785b; }
+.unverified { color: #526174; }
+.upcoming { color: #93651b; }
+.verified svg, .bidCount svg { flex: none; }
+.status { text-align: end; }
+.auctionStatus { display: flex; flex-wrap: wrap; gap: .25rem .5rem; justify-content: flex-end; }
+
+.iconRow { display: inline-flex; align-items: center; }
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: .375rem;
+  padding-inline: .75rem;
+  background: #14243c;
+  color: white;
+  border-radius: .5rem;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.primary svg { color: #d9bb81; flex: none; }
+.primary:hover { background: #08162b; }
+.plateLink:focus-visible, .primary:focus-visible {
+  outline: 2px solid #9e7b35;
+  outline-offset: 2px;
+}
+.auctionActions { display: flex; align-items: center; justify-content: flex-end; }
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+  padding: .75rem;
+  border-block-start: 1px solid #e8e7e2;
+  background: #faf9f6;
+  color: #526174;
+  font-size: 12px;
+}
+.empty { padding: 3rem 1rem; text-align: center; color: #526174; }
+
+@container (max-width: 420px) {
+  .container[data-plate-ledger="auction"] .row {
+    grid-template-areas: "plate price" "type status" "tools tools" "action action";
+  }
+  .container[data-plate-ledger="auction"] .action { justify-self: stretch; }
+  .container[data-plate-ledger="auction"] .auctionActions { justify-content: space-between; }
+}
+
+/* Prefer the compact ledger whenever an open sidebar reduces actual space. */
+@container (min-width: 880px) {
+  .line {
+    grid-template-columns: minmax(0, 1.65fr) minmax(86px, .65fr) minmax(104px, .75fr) minmax(118px, .9fr) 132px minmax(108px, .8fr);
+    column-gap: .75rem;
+    grid-template-areas: "plate type status price tools action";
+    padding-inline: 1rem;
+  }
+  .desktopHeader { display: block; }
+  .header .tools, .header .action { text-align: center; justify-self: stretch; }
+  .row { padding-block: .75rem; }
+  .row:hover { background: #faf9f6; }
+  .status, .price { text-align: start; }
+  .auctionStatus { justify-content: flex-start; }
+  .tools { text-align: center; }
+  .compactLabel { display: none; }
+  .action { justify-self: center; }
+  .amount { font-size: 20px; }
+  .auctionActions .primary { padding-inline: .5rem; }
+}
+
+@container (min-width: 880px) {
+  .container[data-plate-ledger="auction"] .line {
+    grid-template-columns: minmax(0, 1.65fr) minmax(86px, .65fr) minmax(104px, .75fr) minmax(118px, .9fr) 82px 156px;
+  }
+}

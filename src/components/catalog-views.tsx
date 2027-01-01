@@ -37,6 +37,7 @@ import {
 import { CatalogFilters } from '@/components/catalog-filters';
 import { SharePlateButton } from '@/components/share-plate-button';
 import { SarSymbol, formatEnglishAmount } from '@/components/sar-symbol';
+import ledger from './plate-ledger.module.css';
 
 export type ViewMode = 'grid' | 'wide' | 'table';
 
@@ -390,223 +391,99 @@ export function PlateTableView({
   const isStore = mode === 'store';
 
   return (
-    <div className="rounded-3xl border-2 border-[#0c162d]/25 hover:border-[#0c162d]/50 bg-white shadow-sm overflow-hidden flex flex-col transition-all">
-      {/* Outer Horizontal Scroller for smaller displays */}
-      <div className="flex-1 flex flex-col min-h-0 overflow-x-auto table-scrollbar">
-        <div className="min-w-[820px] flex-1 flex flex-col min-h-0">
-          {/* 1. TABLE HEADER */}
-          <div className="bg-gradient-to-r from-[#070e1c] via-[#0c162d] to-[#070e1c] text-white border-b border-slate-700/60 shrink-0 select-none z-10">
-            <div
-              dir="rtl"
-              className="grid grid-cols-[268px_minmax(96px,0.85fr)_minmax(110px,0.95fr)_minmax(120px,1fr)_108px_154px] items-center pf-type-micro font-black"
-            >
-              <div className="py-4 px-4 text-start">لوحة المركبة</div>
-              <div className="py-4 px-3 text-start">نوع اللوحة</div>
-              <div className="py-4 px-3 text-start">{isStore ? 'التوثيق' : 'حالة المزاد'}</div>
-              <div className="py-4 px-3 text-start">{isStore ? 'السعر المطلوب' : 'سعر المزاد'}</div>
-              <div className="py-4 px-2 text-center">{isStore ? 'حفظ ومشاركة' : 'المزايدات'}</div>
-              <div className="py-4 px-3 text-center">الإجراء</div>
-            </div>
-          </div>
+    <div className={ledger.container} data-plate-ledger={mode} dir="rtl">
+      <div role="table" aria-label={isStore ? 'جدول لوحات المتجر' : 'جدول المزادات'} className={ledger.table}>
+        <div role="row" className={`${ledger.line} ${ledger.header}`}>
+          <div role="columnheader" className={ledger.plate}>لوحة المركبة</div>
+          <div role="columnheader" className={`${ledger.type} ${ledger.desktopHeader}`}>نوع اللوحة</div>
+          <div role="columnheader" className={`${ledger.status} ${ledger.desktopHeader}`}>{isStore ? 'التوثيق' : 'حالة المزاد'}</div>
+          <div role="columnheader" className={ledger.price}>{isStore ? 'السعر المطلوب' : 'سعر المزاد'}</div>
+          <div role="columnheader" className={`${ledger.tools} ${ledger.desktopHeader}`}>{isStore ? 'حفظ ومشاركة' : 'المزايدات'}</div>
+          <div role="columnheader" className={`${ledger.action} ${ledger.desktopHeader}`}>الإجراء</div>
+        </div>
+        <div role="rowgroup">
+          {plates.length === 0 ? (
+            <div role="row" className={ledger.empty}><div role="cell">لا توجد لوحات تطابق معايير التصفية.</div></div>
+          ) : plates.map(plate => {
+            const isLive = plate.auction?.status === 'LIVE';
+            const isUpcoming = plate.auction?.status === 'SCHEDULED' || plate.auction?.status === 'REGISTRATION_OPEN';
+            const statusText = statusLabels[plate.auction?.status ?? plate.status] ?? 'غير متاح';
+            const rawPrice = isStore
+              ? plate.priceHalalas ?? plate.auction?.currentPriceHalalas ?? '0'
+              : plate.auction?.currentPriceHalalas ?? plate.priceHalalas ?? '0';
+            const normType = normalizePlateType(plate.type);
+            const typeLabel = normType === 'transport' ? 'نقل خاص' : normType === 'small' ? 'صغيرة' : 'خصوصي';
+            const isFavorite = wishlistIds.includes(plate.id);
+            const isInCart = cartIds.includes(plate.id);
+            const plateLabel = `${plate.lettersAr.join(' ')} ${plate.numbers}`;
+            const detailsHref = `/plates/${plate.slug}`;
 
-          {/* 2. ROWS */}
-          <div dir="ltr" className="flex-1 relative bg-white min-h-0">
-            <div dir="rtl" className="divide-y divide-slate-100 bg-white">
-              {plates.length === 0 ? (
-                <div className="py-16 text-center text-slate-400 font-bold pf-type-body">
-                  لا توجد لوحات معروضة حالياً تطابق معايير التصفية.
+            return (
+              <div role="row" key={plate.id} className={`${ledger.line} ${ledger.row}`} data-ledger-row>
+                <div role="cell" className={ledger.plate}>
+                  <Link href={detailsHref} className={ledger.plateLink} aria-label={`تفاصيل اللوحة ${plateLabel}`}>
+                    <PlateVisualizer lettersAr={plate.lettersAr} lettersEn={plate.lettersEn} numbers={plate.numbers} plateType={plate.type} compact />
+                  </Link>
                 </div>
-              ) : (
-                plates.map((plate) => {
-                  const isLive = plate.auction?.status === 'LIVE';
-                  const isUpcoming =
-                    plate.auction?.status === 'SCHEDULED' ||
-                    plate.auction?.status === 'REGISTRATION_OPEN';
-                  const statusText = statusLabels[plate.auction?.status ?? plate.status] ?? 'غير متاح';
-                  const rawPrice = isStore
-                    ? plate.priceHalalas ?? plate.auction?.currentPriceHalalas ?? '0'
-                    : plate.auction?.currentPriceHalalas ?? plate.priceHalalas ?? '0';
-
-                  const normType = normalizePlateType(plate.type);
-                  const isTransport = normType === 'transport';
-                  const isSmall = normType === 'small';
-                  const isFavorite = wishlistIds.includes(plate.id);
-                  const isInCart = cartIds.includes(plate.id);
-                  const plateLabel = `${plate.lettersAr.join(' ')} ${plate.numbers}`;
-
-                  return (
-                    <div
-                      key={plate.id}
-                      className="grid grid-cols-[268px_minmax(96px,0.85fr)_minmax(110px,0.95fr)_minmax(120px,1fr)_108px_154px] items-center hover:bg-slate-50/90 transition-colors group/row py-3 pf-type-micro"
-                    >
-                      {/* Column 1: Plate Visualizer */}
-                      <div className="py-1 px-3 w-[268px]">
-                        <Link
-                          href={`/plates/${plate.slug}`}
-                          className="block w-full rounded-2xl p-2 bg-gradient-to-b from-[#f1f4f9] via-[#e8edf5] to-[#dde4ee] border border-slate-200/90 shadow-2xs group-hover/row:border-[#0c162d]/40 group-hover/row:shadow-xs transition-all"
-                        >
-                          <div className="w-full transition-transform duration-200 group-hover/row:scale-[1.02]">
-                            <PlateVisualizer
-                              lettersAr={plate.lettersAr}
-                              lettersEn={plate.lettersEn}
-                              numbers={plate.numbers}
-                              plateType={plate.type}
-                              compact
-                            />
-                          </div>
-                        </Link>
-                      </div>
-
-                      {/* Column 2: Plate Type */}
-                      <div className="py-2 px-3">
-                        <div className="flex flex-col gap-1.5 items-start">
-                          {isTransport ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 pf-type-micro font-bold text-amber-800 border border-amber-200/80">
-                              <span>نقل خاص</span>
-                            </span>
-                          ) : isSmall ? (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 pf-type-micro font-bold text-slate-700 border border-slate-200">
-                              <span>صغيرة</span>
-                            </span>
-                          ) : (
-                            <span className="rounded-md bg-[#FAF9F6] px-2 py-0.5 pf-type-micro font-bold text-[#14243C] border border-[#E5E2D9]">
-                              {plate.type || 'خصوصي'}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Column 3: Verification (Store) or Status (Auction) */}
-                      <div className="py-2 px-3">
-                        {isStore ? (
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 pf-type-micro font-bold text-emerald-700">
-                            <ShieldCheck size={12} className="text-emerald-600 shrink-0" />
-                            <span>موثّقة رسمياً</span>
-                          </span>
-                        ) : (
-                          <div className="flex flex-col gap-1 items-start">
-                            {isLive ? (
-                              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 pf-type-micro font-black text-emerald-800 border border-emerald-500/30">
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-ping shrink-0" />
-                                <span>{statusText}</span>
-                              </span>
-                            ) : isUpcoming ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 pf-type-micro font-black text-amber-800 border border-amber-500/30">
-                                <Clock size={11} className="shrink-0" />
-                                <span>{statusText}</span>
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 pf-type-micro font-bold text-slate-700">
-                                {statusText}
-                              </span>
-                            )}
-
-                            {plate.verified && (
-                              <span className="inline-flex items-center gap-1 pf-type-micro font-bold text-emerald-700">
-                                <ShieldCheck size={12} className="shrink-0" />
-                                <span>موثّقة</span>
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Column 4: Price */}
-                      <div className="py-2 px-3">
-                        <div className="flex items-baseline gap-1 text-navy" dir="ltr">
-                          <span className="font-norwester text-lg font-black text-slate-900">
-                            {formatEnglishAmount(rawPrice)}
-                          </span>
-                          <SarSymbol className="w-3.5 h-3.5 text-gold-dark inline-block self-center shrink-0" />
-                        </div>
-                      </div>
-
-                      {/* Column 5: Wishlist/Cart/Share (Store) or Bid Count (Auction) */}
-                      <div className="py-2 px-2 text-center">
-                        {isStore ? (
-                          <div className="inline-flex items-center justify-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => onToggleFavorite?.(plate)}
-                              aria-label="المفضلة"
-                              className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-all ${
-                                isFavorite
-                                  ? 'border-rose-300 bg-rose-50 text-rose-600'
-                                  : 'border-[#E5E2D9] bg-[#FAF9F6] text-slate-500 hover:text-rose-600'
-                              }`}
-                            >
-                              <Heart size={13} className={isFavorite ? 'fill-rose-500 text-rose-600' : ''} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onToggleCart?.(plate)}
-                              aria-label="سلة الشراء"
-                              className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-all ${
-                                isInCart
-                                  ? 'border-[#9E7B35] bg-[#FAF7F0] text-[#8C6B2D]'
-                                  : 'border-[#E5E2D9] bg-[#FAF9F6] text-slate-500 hover:text-[#8C6B2D]'
-                              }`}
-                            >
-                              {isInCart ? <Check size={13} strokeWidth={2.5} /> : <ShoppingCart size={13} />}
-                            </button>
-                            <SharePlateButton slug={plate.slug} plateLabel={plateLabel} size="sm" />
-                          </div>
-                        ) : plate.auction?.bidCount !== undefined && plate.auction.bidCount > 0 ? (
-                          <span className="inline-flex items-center gap-1 rounded-xl bg-slate-100 px-2.5 py-1 pf-type-micro font-black text-slate-800 border border-slate-200/80">
-                            <Gavel size={11} className="text-slate-600 shrink-0" />
-                            <span className="font-norwester">{plate.auction.bidCount}</span>
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 pf-type-micro">-</span>
-                        )}
-                      </div>
-
-                      {/* Column 6: Action */}
-                      <div className="py-2 px-3 text-center">
-                        {isStore ? (
-                          <button
-                            type="button"
-                            onClick={() => onBuyNow?.(plate)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white px-3.5 py-2 pf-type-micro font-bold shadow-2xs transition-all active:scale-95 whitespace-nowrap"
-                          >
-                            <ShoppingBag size={12} className="text-[#D9BB81] shrink-0" />
-                            <span>شراء</span>
-                            <ArrowLeft size={11} className="text-[#D9BB81] shrink-0" />
-                          </button>
-                        ) : (
-                          <div className="inline-flex items-center justify-center gap-1.5">
-                            <SharePlateButton slug={plate.slug} plateLabel={plateLabel} size="sm" />
-                            <Link
-                              href={`/plates/${plate.slug}`}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#070e1c] to-navy text-white hover:text-gold-light px-3 py-2 pf-type-micro font-black border border-[#0c162d]/40 hover:border-[#0c162d] shadow-2xs hover:shadow-xs transition-all active:scale-95 whitespace-nowrap"
-                            >
-                              <span>{isLive ? 'دخول المزاد' : 'التفاصيل'}</span>
-                              <ArrowLeft size={12} strokeWidth={2.5} className="shrink-0" />
-                            </Link>
-                          </div>
-                        )}
-                      </div>
+                <div role="cell" aria-label="نوع اللوحة" className={ledger.type}>{typeLabel}</div>
+                <div role="cell" aria-label={isStore ? 'التوثيق' : 'حالة المزاد'} className={ledger.status}>
+                  {isStore ? (
+                    <span className={plate.verified ? ledger.verified : ledger.unverified}>
+                      {plate.verified && <ShieldCheck size={14} aria-hidden="true" />}
+                      {plate.verified ? 'موثّقة' : 'غير موثّقة'}
+                    </span>
+                  ) : (
+                    <div className={ledger.auctionStatus}>
+                      <span className={isLive ? ledger.verified : isUpcoming ? ledger.upcoming : ledger.unverified}>{statusText}</span>
+                      {plate.verified && <span className={ledger.verified}><ShieldCheck size={14} aria-hidden="true" />موثّقة</span>}
                     </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
+                  )}
+                </div>
+                <div role="cell" aria-label={isStore ? 'السعر المطلوب' : 'سعر المزاد'} className={ledger.price}>
+                  <span className={ledger.amount} dir="ltr">
+                    <span className="font-norwester">{formatEnglishAmount(rawPrice)}</span>
+                    <SarSymbol className="size-3.5 text-gold-dark shrink-0" />
+                  </span>
+                </div>
+                <div role="cell" className={ledger.tools} aria-label={isStore ? 'حفظ ومشاركة' : 'المزايدات'}>
+                  {isStore ? (
+                    <div className={ledger.iconRow}>
+                      <button type="button" onClick={() => onToggleFavorite?.(plate)} aria-label="المفضلة" aria-pressed={isFavorite} data-card-action="favorite" data-active={isFavorite || undefined} className="fbs-card-action-icon flex items-center justify-center">
+                        <Heart size={18} className={isFavorite ? 'fill-rose-500' : ''} />
+                      </button>
+                      <button type="button" onClick={() => onToggleCart?.(plate)} aria-label="سلة الشراء" aria-pressed={isInCart} data-card-action="cart" data-active={isInCart || undefined} className="fbs-card-action-icon flex items-center justify-center">
+                        {isInCart ? <Check size={18} strokeWidth={2.5} /> : <ShoppingCart size={18} />}
+                      </button>
+                      <SharePlateButton slug={plate.slug} plateLabel={plateLabel} className="fbs-card-action-icon" />
+                    </div>
+                  ) : (
+                    <span className={ledger.bidCount}><Gavel size={14} aria-hidden="true" /><span className="font-norwester">{plate.auction?.bidCount ?? 0}</span><span className={ledger.compactLabel}>مزايدة</span></span>
+                  )}
+                </div>
+                <div role="cell" className={ledger.action}>
+                  {isStore ? (
+                    <button type="button" onClick={() => onBuyNow?.(plate)} className={ledger.primary}>
+                      <ShoppingBag size={15} aria-hidden="true" /><span>شراء</span>
+                    </button>
+                  ) : (
+                    <div className={ledger.auctionActions}>
+                      <SharePlateButton slug={plate.slug} plateLabel={plateLabel} className="fbs-card-action-icon" />
+                      <Link href={detailsHref} className={ledger.primary}>{isLive ? 'دخول المزاد' : 'التفاصيل'}</Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
-
-      {/* 3. Internal Status Bar */}
-      <div className="border-t border-slate-200/80 bg-slate-50/90 px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 pf-type-micro text-slate-500 font-bold shrink-0">
-        <span className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
-          <span>المعروض بالجدول: <strong className="text-navy font-norwester">{plates.length}</strong> لوحة</span>
-        </span>
-        <span className="pf-type-micro text-slate-400 font-medium">
-          {isStore ? 'متجر اللوحات المميزة للبيع المباشر' : 'سجل المزادات'}
-        </span>
+      <div className={ledger.footer}>
+        <span>المعروض بالجدول: <strong className="font-norwester">{plates.length}</strong> لوحة</span>
+        <span>{isStore ? 'متجر اللوحات' : 'سجل المزادات'}</span>
       </div>
     </div>
   );
+
 }
 
 /**
