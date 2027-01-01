@@ -28,7 +28,7 @@
 }
 
 .wordmark svg {
-  width: 2.75em;
+  width: 2.4em;
   height: auto;
 }
 
@@ -41,9 +41,14 @@
 
 .actions > a {
   flex: 1 0 auto;
+  min-height: 44px;
+  padding-block: .5rem;
   padding-inline: .75rem;
   gap: .5rem;
 }
+
+.sellerCopy { line-height: 1.6; text-wrap: pretty; }
+.aboutLink { width: fit-content; }
 
 @media (width < 64rem) {
   .actions > a { padding-inline: .5rem; }
@@ -63,16 +68,16 @@
   /* Keep the car under the actions, even when the copy wraps or grows. */
   .banner::before {
     top: auto;
-    height: 11rem;
-    width: min(100%, 19.5rem);
+    height: 12rem;
+    width: min(100%, 24rem);
     background:
-      linear-gradient(90deg, transparent 44%, #08162b 100%),
-      linear-gradient(180deg, #08162b 6%, rgb(8 22 43 / 26%) 42%, transparent),
-      url('/videos/fbs-hero-poster.webp') left -10px bottom -20px / auto 12rem no-repeat;
+      linear-gradient(90deg, transparent 43%, #08162b 100%),
+      linear-gradient(180deg, #08162b 0%, rgb(8 22 43 / 50%) 25%, transparent 65%),
+      url('/videos/fbs-hero-poster.webp') left -6px bottom -16px / auto 12rem no-repeat;
   }
 
   .content {
     max-width: 28rem;
-    padding-block: 2.5rem 5rem;
+    padding-block: 2.5rem 6rem;
   }
 }

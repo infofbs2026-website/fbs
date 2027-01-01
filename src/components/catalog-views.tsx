@@ -158,7 +158,7 @@ export function PlateCardWide({
   const isLive = plate.auction?.status === 'LIVE';
   const isUpcoming =
     plate.auction?.status === 'SCHEDULED' || plate.auction?.status === 'REGISTRATION_OPEN';
-  const statusText = statusLabels[plate.auction?.status ?? plate.status] ?? plate.status;
+  const statusText = statusLabels[plate.auction?.status ?? plate.status] ?? 'غير متاح';
   const rawPrice = isStore
     ? plate.priceHalalas ?? plate.auction?.currentPriceHalalas ?? '0'
     : plate.auction?.currentPriceHalalas ?? plate.priceHalalas ?? '0';
@@ -422,7 +422,7 @@ export function PlateTableView({
                   const isUpcoming =
                     plate.auction?.status === 'SCHEDULED' ||
                     plate.auction?.status === 'REGISTRATION_OPEN';
-                  const statusText = statusLabels[plate.auction?.status ?? plate.status] ?? plate.status;
+                  const statusText = statusLabels[plate.auction?.status ?? plate.status] ?? 'غير متاح';
                   const rawPrice = isStore
                     ? plate.priceHalalas ?? plate.auction?.currentPriceHalalas ?? '0'
                     : plate.auction?.currentPriceHalalas ?? plate.priceHalalas ?? '0';
@@ -1009,8 +1009,8 @@ export function CatalogStage({
                   {plates.map((plate, idx) => (
                     <div
                       key={plate.id}
-                      className="animate-fade-in-up h-full"
-                      style={{ animationDelay: `${Math.min(idx * 50, 400)}ms` }}
+                      className="fbs-catalog-arrive h-full"
+                      style={{ animationDelay: `${Math.min(idx * 40, 120)}ms` }}
                     >
                       <PlateCard
                         plate={plate}
@@ -1031,8 +1031,8 @@ export function CatalogStage({
                   {plates.map((plate, idx) => (
                     <div
                       key={plate.id}
-                      className="animate-fade-in-up"
-                      style={{ animationDelay: `${Math.min(idx * 50, 400)}ms` }}
+                      className="fbs-catalog-arrive"
+                      style={{ animationDelay: `${Math.min(idx * 40, 120)}ms` }}
                     >
                       <PlateCardWide
                         plate={plate}

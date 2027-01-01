@@ -252,7 +252,7 @@
     .hero-live-slot,
     #hero-content-column > .pf-actions,
     #hero-content-column > p {
-      max-width: min(calc(100% - 16px), clamp(288px, 84vw, 448px));
+      max-width: min(calc(100% - 8px), 92vw, 448px);
       margin-inline: auto;
     }
   }
@@ -275,7 +275,7 @@
       gap: 32px;
     }
     .hero-grid-layout > #hero-content-column { max-width: 464px; }
-    .hero-live-slot { flex: 0 0 clamp(336px, 28vw, 392px); }
+    .hero-live-slot { flex: 0 0 clamp(336px, 30vw, 424px); }
   }
 
   .fbs-home-hero[data-announcement] {
@@ -654,8 +654,8 @@
   }
   .hero-mobile-action .pf-control {
     min-height: 44px;
-    height: auto;
-    border-color: rgb(217 187 129 / 75%);
+    height: 44px;
+    border-color: rgb(217 187 129 / 65%);
     background: transparent;
     color: #faebd0;
     box-shadow: none;
@@ -901,7 +901,7 @@
 
 @keyframes plate-fade-in {
   from {
-    opacity: .72;
+    opacity: .92;
     transform: translateY(4px);
   }
 
@@ -912,7 +912,7 @@
 }
 
 .animate-plate-switch {
-  animation: plate-fade-in var(--motion-panel) var(--ease-enter);
+  animation: plate-fade-in var(--motion-reveal) var(--ease-enter);
 }
 
 @keyframes gold-shimmer {
@@ -1226,3 +1226,13 @@ select:-webkit-autofill:focus {
 .fbs-catalog [data-pf-audit="plate-card"] button svg { width: 1rem; height: 1rem; }
 .fbs-catalog [data-pf-audit="plate-card"] > a { min-block-size: clamp(7rem, 10vw, 10rem); }
 footer li a, footer a[href^="https://wa.me"] { min-block-size: 2.75rem; }
+
+/* Motion policy: noncritical reveal is immediately readable and reduced motion stays still. */
+@media (prefers-reduced-motion: reduce) {
+  .fbs-content-reveal { opacity: 1 !important; transform: none !important; }
+}
+@keyframes fbs-catalog-arrive {
+  from { opacity: .92; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fbs-catalog-arrive { animation: fbs-catalog-arrive var(--motion-reveal) var(--ease-enter) backwards; }

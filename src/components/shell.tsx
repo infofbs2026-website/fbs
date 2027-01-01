@@ -326,14 +326,14 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
   return (
     <>
       <header
-        className={`fixed top-0 start-0 end-0 z-50 transition-all duration-700 ease-out ${
+        className={`fixed top-0 start-0 end-0 z-50 transition-[background-color,border-color,opacity,translate,box-shadow] duration-200 ease-out ${
           isHiddenByIntro
             ? 'opacity-0 -translate-y-8 pointer-events-none'
             : 'opacity-100 translate-y-0'
         } ${
           isTransparent
             ? 'border-b border-transparent bg-transparent text-white shadow-none backdrop-blur-none'
-            : 'border-b border-white/10 bg-[#060b17]/95 backdrop-blur-2xl text-white shadow-[0_10px_35px_-10px_rgba(0,0,0,0.8)]'
+            : 'border-b border-white/10 bg-[#0b1525] text-white shadow-[0_3px_14px_rgba(8,22,43,0.18)]'
         }`}
       >
         {hasAnnouncement && (

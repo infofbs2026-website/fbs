@@ -295,7 +295,7 @@ export function PlateCard({
   const isLive = !demo && plate.auction?.status === 'LIVE';
   const isUpcoming =
     !demo && (plate.auction?.status === 'SCHEDULED' || plate.auction?.status === 'REGISTRATION_OPEN');
-  const statusText = statusLabels[plate.auction?.status ?? plate.status] ?? plate.status;
+  const statusText = statusLabels[plate.auction?.status ?? plate.status] ?? 'غير متاح';
   const rawPrice = isStore
     ? plate.priceHalalas ?? plate.auction?.currentPriceHalalas ?? '0'
     : plate.auction?.currentPriceHalalas ?? plate.priceHalalas ?? '0';
@@ -310,10 +310,10 @@ export function PlateCard({
     <article
       data-pf-audit="plate-card"
       style={{ containerType: 'inline-size' }}
-      className="group relative h-full flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E7E5DF] hover:border-[#D9BB81] bg-white p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(20,36,60,0.04)] hover:shadow-[0_12px_28px_rgba(20,36,60,0.08)] transition-all duration-300 hover:-translate-y-0.5"
+      className="group relative h-full flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E7E5DF] hover:border-[#D9BB81] bg-white p-3 sm:p-3.5 shadow-[0_4px_16px_rgba(20,36,60,0.04)] hover:shadow-[0_6px_14px_rgba(20,36,60,0.06)] transition-[border-color,box-shadow] duration-200"
     >
       {/* Subtle Top Specular Edge */}
-      <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#D9BB81]/40 to-transparent pointer-events-none" />
+
 
       {/* 1. Header:
           - Store mode: Plate Type (Right) & Wishlist + Cart + Share Actions (Left)
@@ -322,7 +322,7 @@ export function PlateCard({
         {isStore ? (
           <>
             <span
-              className={`inline-flex items-center rounded-lg px-2.5 py-1 pf-type-micro font-bold shadow-2xs shrink-0 ${
+              className={`inline-flex items-center rounded-lg px-2.5 py-1 pf-type-micro font-semibold shrink-0 ${
                 isTransport
                   ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
                   : isSmall
@@ -414,7 +414,7 @@ export function PlateCard({
       {/* 2. Center: Authentic Saudi Plate on Platinum Showcase Stage with Etched FBS Watermark */}
       <Link
         href={`/plates/${plate.slug}`}
-        className="relative overflow-hidden my-1.5 sm:my-2 flex items-center justify-center rounded-[9px] bg-gradient-to-b from-[#FFFFFF] via-[#F6F8FC] to-[#EBF0F6] px-2 py-3.5 sm:px-2.5 sm:py-4 min-h-[112px] sm:min-h-[126px] lg:min-h-[132px] border border-[#94A3B8] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_2px_6px_rgba(15,23,42,0.04)] transition-all duration-300 group-hover:border-[#D9BB81]"
+        className="relative overflow-hidden my-1.5 sm:my-2 flex items-center justify-center rounded-[9px] bg-[#f3f5f7] px-2 py-3.5 sm:px-2.5 sm:py-4 min-h-[112px] sm:min-h-[126px] lg:min-h-[132px] border border-[#94A3B8] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_2px_6px_rgba(15,23,42,0.04)] transition-all duration-300 group-hover:border-[#D9BB81]"
       >
         <FbsStageWatermark />
         <div className="relative z-10 w-full flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]">

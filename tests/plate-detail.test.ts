@@ -30,6 +30,22 @@ describe('plate detail sale type', () => {
     expect(html).not.toContain('OFFICIAL DIE-STAMP');
   });
 
+  it('shows elapsed LIVE listings as ended without advertising bidding', async () => {
+    const auction = fallbackPlates.find((plate) => plate.slug === 'fbs-1')!.auction!;
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(Date.parse(auction.endsAt) + 1000));
+      const html = await renderDetail('fbs-1');
+      expect(html).toContain('مزاد منتهٍ');
+      expect(html).toContain('عرض تفاصيل المزاد');
+      expect(html).not.toContain('مزاد مباشر');
+      expect(html).not.toContain('دخول المزاد');
+      expect(html).not.toContain('الشراء المباشر');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('links auction plates to their auction and does not offer store favorites', async () => {
     const html = await renderDetail('fbs-1');
     expect(html).toContain('/auction-room/auction-sample-1');

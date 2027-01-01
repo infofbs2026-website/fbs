@@ -266,7 +266,7 @@ export async function Catalog({
           {/* Unified Hero Command Bar: Category Tabs + Store Wishlist/Cart Pod */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             {/* Category Segmented Capsule */}
-            <div className="relative w-full lg:w-auto lg:min-w-[400px] max-w-xl overflow-hidden rounded-2xl border border-[#D9BB81]/30 bg-[#060E1F]/90 p-1 backdrop-blur-xl shadow-[0_12px_28px_rgba(0,0,0,0.4)]">
+            <div className="relative w-full lg:w-auto lg:min-w-[400px] max-w-xl overflow-hidden rounded-xl border border-white/15 bg-[#0d1c30] p-1">
               <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#D9BB81]/65 to-transparent" />
 
               <div className="grid grid-cols-3 gap-1 w-full">
@@ -279,7 +279,7 @@ export async function Catalog({
                       aria-current={tab.active ? 'page' : undefined}
                       className={`group relative flex min-h-11 items-center justify-center gap-1 sm:gap-2 rounded-lg px-1 sm:px-3 text-center text-sm font-bold transition-all duration-200 w-full ${
                         tab.active
-                          ? 'bg-gradient-to-r from-[#DFC38D] via-[#F2DFB6] to-[#C89B4B] text-[#071122] font-black shadow-[0_4px_14px_rgba(217,187,129,0.3)] border border-white/40'
+                          ? 'bg-[#D9BB81] text-[#071122] font-bold border border-[#D9BB81]'
                           : 'text-slate-200 hover:text-white bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-[#D9BB81]/40'
                       }`}
                     >
@@ -315,12 +315,12 @@ export async function Catalog({
 
         {/* 2. AUTHENTIC SAUDI PLATE TYPE VISUAL SELECTOR (نوع اللوحة)      */}
         <section aria-label="نوع اللوحة المعتمدة" className={`fbs-frame relative z-30 -mt-10 sm:-mt-12 lg:-mt-14 mb-6 sm:mb-8 ${styles.selector}`}>
-        <div className="relative overflow-hidden rounded-xl border border-[#D9BB81]/35 bg-gradient-to-b from-[#0A162C] via-[#071020] to-[#050B16] px-3.5 sm:px-5 py-2.5 sm:py-3 shadow-[0_18px_40px_-12px_rgba(4,9,20,0.65)]">
+        <div className="relative overflow-hidden rounded-xl border border-white/15 bg-[#0e1c2e] px-3.5 sm:px-5 py-2.5 sm:py-3 shadow-[0_8px_18px_-12px_rgba(4,9,20,0.4)]">
           {/* Top Luxury Gold Accent Line */}
           <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#d9b87f]/80 to-transparent pointer-events-none" />
 
           {/* Ambient Subtle Radial Glow */}
-          <div className="pointer-events-none absolute -top-24 start-1/2 -translate-x-1/2 h-40 w-full max-w-xl rounded-full bg-gold/10 blur-[80px]" />
+
 
           {clean.type && (
             <div className="relative z-10 flex items-center justify-end mb-2">
@@ -344,7 +344,7 @@ export async function Catalog({
               <div
                 className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 pf-type-caption font-bold transition-all ${
                   clean.type === 'خصوصي'
-                    ? 'bg-gradient-to-r from-[#d9b87f] via-[#ecd5a5] to-[#cb9b48] text-navy-deep font-black shadow-sm'
+                    ? 'bg-[#D9BB81] text-navy-deep font-bold'
                     : 'text-slate-200 group-hover:text-gold-light'
                 }`}
               >
@@ -355,7 +355,7 @@ export async function Catalog({
               <div
                 className={`${styles.preview} transition-all duration-300 group-hover:-translate-y-1 ${
                   clean.type === 'خصوصي'
-                    ? 'scale-[1.03] drop-shadow-[0_0_18px_rgba(217,184,127,0.55)]'
+                    ? 'scale-[1.01]'
                     : 'opacity-92 group-hover:opacity-100'
                 }`}
               >
@@ -378,7 +378,7 @@ export async function Catalog({
               <div
                 className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 pf-type-caption font-bold transition-all ${
                   clean.type === 'صغيرة'
-                    ? 'bg-gradient-to-r from-[#d9b87f] via-[#ecd5a5] to-[#cb9b48] text-navy-deep font-black shadow-sm'
+                    ? 'bg-[#D9BB81] text-navy-deep font-bold'
                     : 'text-slate-200 group-hover:text-gold-light'
                 }`}
               >
@@ -389,7 +389,7 @@ export async function Catalog({
               <div
                 className={`${styles.preview} transition-all duration-300 group-hover:-translate-y-1 ${
                   clean.type === 'صغيرة'
-                    ? 'scale-[1.03] drop-shadow-[0_0_18px_rgba(217,184,127,0.55)]'
+                    ? 'scale-[1.01]'
                     : 'opacity-92 group-hover:opacity-100'
                 }`}
               >
@@ -412,7 +412,7 @@ export async function Catalog({
               <div
                 className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 pf-type-caption font-bold transition-all ${
                   clean.type === 'نقل'
-                    ? 'bg-gradient-to-r from-[#d9b87f] via-[#ecd5a5] to-[#cb9b48] text-navy-deep font-black shadow-sm'
+                    ? 'bg-[#D9BB81] text-navy-deep font-bold'
                     : 'text-slate-200 group-hover:text-gold-light'
                 }`}
               >
@@ -423,7 +423,7 @@ export async function Catalog({
               <div
                 className={`${styles.preview} transition-all duration-300 group-hover:-translate-y-1 ${
                   clean.type === 'نقل'
-                    ? 'scale-[1.03] drop-shadow-[0_0_18px_rgba(217,184,127,0.55)]'
+                    ? 'scale-[1.01]'
                     : 'opacity-92 group-hover:opacity-100'
                 }`}
               >

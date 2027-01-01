@@ -183,7 +183,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
       id="hero-auction-card"
       role="region"
       aria-label={ended ? 'المزادات المنتهية' : 'المزادات المباشرة'}
-      className="relative w-full touch-pan-y overflow-hidden rounded-2xl border border-white/20 bg-[#08162B]/75 px-4 pb-4 pt-1 shadow-[0_18px_44px_-18px_rgba(0,0,0,0.6)] backdrop-blur-2xl transition-colors duration-300 hover:border-white/30 sm:px-6"
+      className="relative w-full touch-pan-y overflow-hidden rounded-xl border border-white/20 bg-[#08162B]/88 px-3 pb-3 pt-1 shadow-[0_12px_30px_-14px_rgba(0,0,0,0.54)] backdrop-blur-md transition-colors duration-300 hover:border-white/30 sm:px-5"
       onPointerEnter={event => { if (event.pointerType === 'mouse') setHovered(true); }}
       onPointerLeave={() => setHovered(false)}
       onTouchStart={event => {
@@ -211,7 +211,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
           <span className="text-[14px] font-bold text-gold-light">مزاد منتهٍ</span>
         ) : (
           <span className="inline-flex items-center gap-2 text-[14px] font-bold text-emerald-300">
-            <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
+            <span className="size-2 rounded-full bg-emerald-400" />
             مزاد مباشر
           </span>
         )}
@@ -247,7 +247,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
         />
       </div>
 
-      <div className={`hero-bid-details my-4 grid items-center gap-2 rounded-xl bg-white/[0.04] py-2 text-center ${amount.length > 11 ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(132px,1.1fr)]'}`}>
+      <div className={`hero-bid-details my-3 grid items-center gap-2 rounded-lg bg-white/[0.045] py-2 text-center ${amount.length > 11 ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(132px,1.1fr)]'}`}>
         <div className="min-w-0">
           <p className="text-[12px] font-semibold text-slate-200">{auction.bidCount ? (ended ? 'آخر مزايدة' : 'أعلى مزايدة') : 'سعر البداية'}</p>
           <div className={`mt-1 flex items-center justify-center gap-1 font-norwester tabular-nums transition-colors ${amount.length > 8 ? 'text-[16px]' : 'text-[20px]'} ${flashId === auction.id ? 'text-gold' : 'text-white'}`}>
@@ -281,7 +281,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
         href={auctionUrl}
         onFocus={() => setLinkFocused(true)}
         onBlur={() => setLinkFocused(false)}
-        className="group btn btn-gold w-full min-h-[44px] items-center justify-center gap-2 px-4 text-[14px] font-bold"
+        className="group btn btn-gold w-full h-11 min-h-[44px] items-center justify-center gap-2 px-3 text-[14px] font-bold"
       >
         <span>{ended ? 'تفاصيل المزاد' : 'دخول المزاد'}</span>
         <span className="sr-only"> للوحة {title}</span>

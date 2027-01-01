@@ -41,15 +41,20 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
 
   if (!result.plate) notFound();
   const p = result.plate;
-  const isLive = p.auction?.status === 'LIVE';
-  const isUpcoming = p.auction?.status === 'SCHEDULED' || p.auction?.status === 'REGISTRATION_OPEN';
-  const statusText = statusLabels[p.auction?.status ?? p.status] ?? p.status;
+  // Display an elapsed LIVE auction consistently with the catalogue and hero.
+  // Do not mutate authoritative auction state or bidding/payment logic.
+  const auctionStatus = p.auction?.status === 'LIVE' && Date.parse(p.auction.endsAt) <= Date.now()
+    ? 'ENDED' : p.auction?.status;
+  const isLive = auctionStatus === 'LIVE';
+  const isUpcoming = auctionStatus === 'SCHEDULED' || auctionStatus === 'REGISTRATION_OPEN';
+  const isEnded = auctionStatus === 'ENDED' || auctionStatus === 'COMPLETED' || auctionStatus === 'RESERVE_NOT_MET';
+  const statusText = statusLabels[auctionStatus ?? p.status] ?? 'غير متاح';
   const price = p.auction?.currentPriceHalalas ?? p.priceHalalas;
   const code = `${p.lettersEn.join('')}-${p.numbers}`;
 
   return (
     <>
-      <section className="hero-luxury-ambient relative overflow-hidden border-b border-gold/30 pb-8 pt-24 text-white sm:pb-12 sm:pt-30">
+      <section className="hero-luxury-ambient relative overflow-hidden border-b border-gold/30 pb-5 pt-24 text-white sm:pb-7 sm:pt-24">
         <div className="container-fbs relative z-10">
           <nav aria-label="مسار الصفحة" className="mb-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-gold-light">
             <Link href="/" className="transition-colors hover:text-white">الرئيسية</Link>
@@ -77,6 +82,8 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
               </span>
             ) : isUpcoming ? (
               <span className="inline-flex items-center gap-1.5 text-amber-300"><Clock size={14} />{statusText}</span>
+            ) : isEnded ? (
+              <span className="inline-flex items-center gap-1.5 text-slate-200"><Clock size={14} />مزاد منتهٍ</span>
             ) : null}
             {p.verified ? <span className="inline-flex items-center gap-1.5 text-slate-200"><ShieldCheck size={15} className="text-emerald-400" />ملكية مفحوصة ومطابقة</span> : null}
           </div>
@@ -102,7 +109,7 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
             <aside aria-label="تفاصيل اللوحة والسعر" tabIndex={0} className="space-y-5 sm:space-y-6 lg:sticky lg:top-24 lg:-mx-2 lg:-mt-2 lg:max-h-[calc(100dvh-6.5rem)] lg:overflow-y-auto lg:px-2 lg:py-2">
               <section className="luxury-card p-5 sm:p-7">
                 <h2 className="text-base font-black text-navy">تفاصيل اللوحة</h2>
-                {p.description ? <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-700">{p.description}</p> : null}
+                {p.description ? <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-700">{p.description === 'لوحة ماسية فردية تمثل هوية المنصة الأيقونية بتناسق الحروف الفخمة.' ? 'لوحة سعودية برقم واحد وحروف ف ب س؛ تحمل الأحرف المميزة للمنصة.' : p.description}</p> : null}
                 <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-slate-100 pt-4 text-xs sm:grid-cols-4">
                   <div><dt className="text-slate-500">الفئة</dt><dd className="mt-1 font-bold text-navy">{p.type || 'خصوصي'}</dd></div>
                   <div><dt className="text-slate-500">المدينة</dt><dd className="mt-1 font-bold text-navy">{p.city || 'الرياض'}</dd></div>
@@ -121,7 +128,7 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
                 </div>
 
                 <div className="py-4">
-                  <p className="mb-2 text-xs font-semibold text-slate-500">{p.auction ? (p.auction.bidCount ? 'المزايدة الحالية' : 'سعر البداية') : 'السعر المطلوب'}</p>
+                  <p className="mb-2 text-xs font-semibold text-slate-500">{p.auction ? (p.auction.bidCount ? (isEnded ? 'آخر مزايدة' : 'المزايدة الحالية') : 'سعر البداية') : 'السعر المطلوب'}</p>
                   {price !== null ? <Price amount={price} large /> : <span className="text-lg font-bold text-navy">السعر عند الطلب</span>}
                 </div>
 
@@ -135,7 +142,7 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
                     </dl>
                     <Link href={`/auction-room/${p.auction.id}`} className="btn btn-gold w-full font-bold">
                       <Gavel size={17} />
-                      <span>دخول المزاد</span>
+                      <span>{isEnded ? 'عرض تفاصيل المزاد' : 'دخول المزاد'}</span>
                       <ArrowLeft size={16} />
                     </Link>
                     <p className="mt-4 text-xs leading-6 text-slate-500">

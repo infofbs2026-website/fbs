@@ -30,9 +30,9 @@ export function HomeConciergeCta({ siteSettings }: { siteSettings?: SiteSettings
           <h2 id="seller-title" className="pf-type-h2 font-bold">
             <SellerCopy text={title && title !== DEFAULT_SITE_SETTINGS.conciergeTitle ? title : 'هل ترغب في بيع لوحتك؟'} />
           </h2>
-          <p className="pf-type-body mt-3 text-balance text-slate-100">
+          <p className={`pf-type-body mt-3 text-slate-100 ${styles.sellerCopy}`}>
             <SellerCopy text={description && description !== DEFAULT_SITE_SETTINGS.conciergeSubtitle
-              ? description : 'أرسل بيانات لوحتك لعرضها في المزاد أو تواصل مع فريق FBS'} />
+              ? description : 'اعرض لوحتك مع فريق FBS'} />
           </p>
           <div className={styles.actions}>
             <Link href="/sell-your-plate" className="btn btn-gold">
@@ -42,7 +42,7 @@ export function HomeConciergeCta({ siteSettings }: { siteSettings?: SiteSettings
               <MessageSquare size={16} /> تواصل عبر واتساب
             </a>
           </div>
-          <Link className="fbs-text-link mt-3 text-gold-light" href="/about">
+          <Link className={`fbs-text-link mt-3 text-gold-light ${styles.aboutLink}`} href="/about">
             <span>عن <bdi dir="ltr">FBS</bdi></span> <ArrowLeft size={16} />
           </Link>
         </div>

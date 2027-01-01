@@ -117,7 +117,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
   const exploreAuctionsLink = (
     <Link
       href="/auctions"
-      className="pf-control group btn btn-gold h-12 min-h-[44px] w-full gap-3 px-4 text-[14px] lg:px-6 font-bold"
+      className="pf-control group btn btn-gold h-11 min-h-[44px] w-full gap-2 px-3 text-[14px] lg:px-5 font-bold"
     >
       <span>استكشف المزادات<span className="hero-live-word"> الحية</span></span>
       <ArrowLeft size={16} className="shrink-0 transition-transform group-hover:-translate-x-1" />
@@ -167,12 +167,12 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
               <span>تبدأ من هنا</span>
             </h1>
             <p
-              className={`mt-3 text-right text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] fbs-intro-part ${stage >= 2
+              className={`mt-3 text-center text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] fbs-intro-part ${stage >= 2
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-90 translate-y-2'
               }`}
             >
-              اكتشف لوحات سعودية نادرة في مزادات مباشرة
+              لوحات سعودية نادرة ومزادات مباشرة
             </p>
 
             <div
