@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft, MessageSquare } from 'lucide-react';
 import { DEFAULT_SITE_SETTINGS, type SiteSettings } from '@/lib/site-settings-types';
 import styles from './home-concierge-cta.module.css';
+import { ScrollReveal } from '@/components/home-motion';
 
 function SellerCopy({ text }: { text: string }) {
   // Preserve custom copy and show the gold wordmark in place of either brand name.
@@ -26,7 +27,7 @@ export function HomeConciergeCta({ siteSettings }: { siteSettings?: SiteSettings
   return (
     <section className={`fbs-seller text-white ${styles.banner}`} aria-labelledby="seller-title">
       <div className="fbs-frame">
-        <div className={styles.content}>
+        <ScrollReveal className={styles.content} distance={22} initialOpacity={.84}>
           <h2 id="seller-title" className="pf-type-h2 font-bold">
             <SellerCopy text={title && title !== DEFAULT_SITE_SETTINGS.conciergeTitle ? title : 'هل ترغب في بيع لوحتك؟'} />
           </h2>
@@ -45,7 +46,7 @@ export function HomeConciergeCta({ siteSettings }: { siteSettings?: SiteSettings
           <Link className={`fbs-text-link mt-3 text-gold-light ${styles.aboutLink}`} href="/about">
             <span>عن <bdi dir="ltr">FBS</bdi></span> <ArrowLeft size={16} />
           </Link>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

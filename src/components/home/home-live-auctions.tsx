@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { FbsStageWatermark, PlateVisualizer } from '@/components/ui';
 import { SarSymbol } from '@/components/sar-symbol';
 import type { MarketplacePlate } from '@/modules/marketplace/types';
+import { ScrollReveal } from '@/components/home-motion';
 
 function StorePreview({ plate }: { plate: MarketplacePlate }) {
   const price = plate.priceHalalas ?? plate.auction?.currentPriceHalalas;
@@ -50,15 +51,21 @@ export function HomeLiveAuctions({ liveAuctions }: { liveAuctions: MarketplacePl
   return (
     <section className="fbs-section bg-warm-ivory" aria-labelledby="direct-sale">
       <div className="fbs-frame grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
-        <div>
+        <ScrollReveal distance={16}>
           <h2 id="direct-sale" className="pf-type-h2 font-bold">لوحات للبيع المباشر</h2>
           <p className="pf-type-body mt-2 text-ink-soft">قارن الأسعار واختر لوحتك دون انتظار انتهاء مزاد</p>
-        </div>
+        </ScrollReveal>
         <Link href="/plates" className="fbs-text-link max-sm:row-start-3 max-sm:justify-self-center">
           تصفّح المتجر <ArrowLeft size={18} />
         </Link>
         <ul className="col-span-full grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-4">
-          {liveAuctions.slice(0, 8).map(plate => <li key={plate.id}><StorePreview plate={plate} /></li>)}
+          {liveAuctions.slice(0, 8).map((plate, index) => (
+            <li key={plate.id}>
+              <ScrollReveal className="h-full" distance={24} initialOpacity={.76} delay={(index % 4) * 55}>
+                <StorePreview plate={plate} />
+              </ScrollReveal>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

@@ -84,16 +84,16 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
 
     const t2 = setTimeout(() => {
       setStage((prev) => (prev < 2 ? 2 : prev));
-    }, 260);
+    }, 210);
 
     const t3 = setTimeout(() => {
       setStage((prev) => (prev < 3 ? 3 : prev));
-    }, 420);
+    }, 340);
 
     const t4 = setTimeout(() => {
       revealedRef.current = true;
       setStage(4);
-    }, 580);
+    }, 490);
 
     // Instant reveal on user scroll (removes itself immediately once triggered)
     const handleScroll = () => {
@@ -161,7 +161,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
 
         <div className="hero-grid-layout relative z-10">
           <div id="hero-content-column" className="w-full min-w-0 text-center lg:text-start">
-            <h1 className="pf-type-h1 font-bold leading-[1.25] tracking-tight text-white drop-shadow-md">
+            <h1 className="fbs-hero-title pf-type-h1 font-bold leading-[1.25] tracking-tight text-white drop-shadow-md">
               لوحتك الاستثنائية
               <br />
               <span>تبدأ من هنا</span>
@@ -169,7 +169,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
             <p
               className={`mt-3 text-center text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] fbs-intro-part ${stage >= 2
                 ? 'opacity-100 translate-y-0'
-                : 'opacity-90 translate-y-2'
+                : 'opacity-80 translate-y-3'
               }`}
             >
               لوحات سعودية نادرة ومزادات مباشرة
@@ -178,7 +178,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
             <div
               className={`pf-actions mx-auto mt-6 flex w-full items-center gap-2 fbs-intro-part lg:mx-0 lg:w-fit ${stage >= 3
                 ? 'opacity-100 translate-y-0'
-                : 'opacity-90 translate-y-2'
+                : 'opacity-80 translate-y-3'
               }`}
             >
               {exploreAuctionsLink}
@@ -188,7 +188,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
           <div
             className={`hero-live-slot relative w-full min-w-0 fbs-intro-part empty:hidden ${stage >= 4
               ? 'opacity-100 translate-y-0 scale-100'
-              : 'opacity-90 translate-y-2'
+              : 'opacity-[.78] translate-y-5'
             }`}
           >
             <HeroAuctionCard

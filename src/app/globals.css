@@ -252,7 +252,7 @@
     .hero-live-slot,
     #hero-content-column > .pf-actions,
     #hero-content-column > p {
-      max-width: min(calc(100% - 8px), 92vw, 448px);
+      max-width: min(calc(100% - 12px), 87.5vw, 448px);
       margin-inline: auto;
     }
   }
@@ -275,7 +275,7 @@
       gap: 32px;
     }
     .hero-grid-layout > #hero-content-column { max-width: 464px; }
-    .hero-live-slot { flex: 0 0 clamp(336px, 30vw, 424px); }
+    .hero-live-slot { flex: 0 0 clamp(336px, 29vw, 404px); }
   }
 
   .fbs-home-hero[data-announcement] {
@@ -677,8 +677,8 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .fbs-intro-part {
-    transition: translate var(--motion-reveal) var(--ease-enter),
-                opacity var(--motion-reveal) var(--ease-standard);
+    transition: translate 720ms var(--ease-enter),
+                opacity 620ms var(--ease-standard);
   }
 
   :is(#mobile-navigation-drawer, #store-drawer) > [aria-hidden="true"] {
@@ -901,8 +901,8 @@
 
 @keyframes plate-fade-in {
   from {
-    opacity: .92;
-    transform: translateY(4px);
+    opacity: .76;
+    transform: translateY(10px) scale(.985);
   }
 
   to {
@@ -912,7 +912,7 @@
 }
 
 .animate-plate-switch {
-  animation: plate-fade-in var(--motion-reveal) var(--ease-enter);
+  animation: plate-fade-in 560ms var(--ease-enter);
 }
 
 @keyframes gold-shimmer {
@@ -1232,7 +1232,21 @@ footer li a, footer a[href^="https://wa.me"] { min-block-size: 2.75rem; }
   .fbs-content-reveal { opacity: 1 !important; transform: none !important; }
 }
 @keyframes fbs-catalog-arrive {
-  from { opacity: .92; transform: translateY(6px); }
+  from { opacity: .8; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.fbs-catalog-arrive { animation: fbs-catalog-arrive var(--motion-reveal) var(--ease-enter) backwards; }
+.fbs-catalog-arrive { animation: fbs-catalog-arrive 580ms var(--ease-enter) backwards; }
+
+/* Editorial entrance: retain readable first paint, then let the title settle. */
+@media (prefers-reduced-motion: no-preference) {
+  .fbs-hero-title {
+    animation: fbs-title-arrive 820ms var(--ease-enter) both;
+  }
+}
+@keyframes fbs-title-arrive {
+  from { opacity: .86; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fbs-hero-title, .fbs-intro-part { opacity: 1 !important; translate: 0 0 !important; scale: 1 !important; }
+}
