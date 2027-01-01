@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Check, RotateCcw, X } from 'lucide-react';
 import { PlateCardSkeletonGrid, PlateVisualizer } from './ui';
+import { getSiteSettings } from '@/lib/site-settings';
+import { FloatingSiteActions } from './floating-site-actions';
 import { CatalogStage } from './catalog-views';
 import { StoreHeaderActions } from './store-header-actions';
 import styles from './catalog-type-selector.module.css';
@@ -72,7 +74,7 @@ export async function Catalog({
     else if (Array.isArray(v)) clean[k] = v.join(',');
   }
 
-  const [result, refs] = await Promise.all([
+  const [result, refs, settings] = await Promise.all([
     getMarketplace({
       ...clean,
       page: Number(clean.page) || 1,
@@ -80,7 +82,8 @@ export async function Catalog({
       sort: clean.sort as MarketplaceQuery['sort'],
       auctionStatus: auctionFilter ?? 'DIRECT'
     } as MarketplaceQuery),
-    getReferenceData()
+    getReferenceData(),
+    getSiteSettings()
   ]);
 
   const isStoreMode = !auctionFilter;
@@ -235,12 +238,15 @@ export async function Catalog({
       {/* ============================================================== */}
       {/* 1. LUXURY PAGE HEADER HERO BANNER (HIGH-CONTRAST ROYAL NAVY)   */}
       {/* ============================================================== */}
-      <section className="hero-luxury-ambient relative overflow-hidden border-b border-[#D9BB81]/30 pt-20 sm:pt-24 lg:pt-26 pb-18 sm:pb-22 lg:pb-24 text-white">
+      <section className={`hero-luxury-ambient relative overflow-hidden border-b border-[#D9BB81]/30 pb-18 sm:pb-22 lg:pb-24 text-white ${
+        settings.announcementEnabled && settings.announcementText.trim() ? 'pt-32 sm:pt-36' : 'pt-20 sm:pt-24 lg:pt-26'
+      }`}>
+        <FloatingSiteActions placement="catalog" whatsappNumber={settings.whatsappNumber} />
         <div className="fbs-frame relative z-10">
           {/* Concise High-Contrast Breadcrumb Trail */}
           <nav
             aria-label="مسار التصفح"
-            className="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-300"
+            className="mb-2 flex min-h-12 flex-wrap items-center gap-2 text-sm font-semibold text-slate-300 max-lg:pe-12"
           >
             <Link href="/" className="inline-flex min-h-11 items-center hover:text-[#F5E3BE] transition-colors">
               الرئيسية

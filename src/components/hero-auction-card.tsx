@@ -14,6 +14,7 @@ interface HeroAuctionCardProps {
   pastAuctions: MarketplacePlate[];
   asOf: number;
   allLivePlates: MarketplacePlate[];
+  outOfView?: boolean;
   mobileAction: ReactNode;
 }
 
@@ -26,7 +27,7 @@ function splitCountdown(seconds: number | null) {
   }));
 }
 
-export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asOf, mobileAction }: HeroAuctionCardProps) {
+export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asOf, mobileAction, outOfView }: HeroAuctionCardProps) {
   const [plates, setPlates] = useState(allLivePlates);
   const [selectedId, setSelectedId] = useState(initialPlate?.auction?.id);
   const [now, setNow] = useState<number | null>(null);
@@ -36,7 +37,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
   const [touching, setTouching] = useState(false);
   const [linkFocused, setLinkFocused] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
-  const paused = manualPause || hovered || touching || linkFocused;
+  const paused = outOfView || manualPause || hovered || touching || linkFocused;
   const live = liveHeroQueue(plates, selectedId, now ?? asOf);
   const ended = live.length === 0;
   const queue = ended ? pastHeroQueue([...plates, ...pastAuctions], selectedId, now ?? asOf) : live;
@@ -198,8 +199,8 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
         <div className="absolute inset-x-4 top-0 h-[2px] overflow-hidden bg-white/10 motion-reduce:hidden" aria-hidden="true">
           <div
             key={`${auction.id}-${ended ? 'past' : 'live'}`}
-            className="h-full bg-gold"
-            style={{ animation: 'introProgress 3200ms linear forwards', animationPlayState: paused ? 'paused' : 'running' }}
+            className="h-full origin-right bg-gold"
+            style={{ animation: 'auction-progress 3200ms linear forwards', animationPlayState: paused ? 'paused' : 'running' }}
             onAnimationEnd={() => { if (queue[1]) setSelectedId(queue[1].auction.id); }}
           />
         </div>

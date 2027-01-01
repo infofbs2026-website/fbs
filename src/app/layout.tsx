@@ -3,7 +3,6 @@ import { IBM_Plex_Sans_Arabic, Noto_Naskh_Arabic, Barlow_Semi_Condensed } from '
 import Script from 'next/script';
 import { Header, Footer } from '@/components/shell';
 import { GlobalAtmosphere } from '@/components/global-atmosphere';
-import { FloatingSiteActions } from '@/components/floating-site-actions';
 import { getSiteSettings } from '@/lib/site-settings';
 import './globals.css';
 
@@ -67,7 +66,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </main>
         <Footer siteSettings={siteSettings} />
-        <FloatingSiteActions whatsappNumber={siteSettings.whatsappNumber} />
         <Script
           id="fbs-theme-init"
           strategy="beforeInteractive"

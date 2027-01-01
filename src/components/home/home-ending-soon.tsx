@@ -153,7 +153,7 @@ export function HomeEndingSoon({ endingSoonAuctions }: HomeEndingSoonProps) {
   const autoRampRef = useRef<number>(1);
   const pauseAutoUntilRef = useRef<number>(0);
   const isHoveredRef = useRef<boolean>(false);
-  const inViewRef = useRef<boolean>(true);
+  const [inView, setInView] = useState(false);
   const reducedMotionRef = useRef<boolean>(false);
   const suppressClickUntilRef = useRef<number>(0);
 
@@ -212,9 +212,15 @@ export function HomeEndingSoon({ endingSoonAuctions }: HomeEndingSoonProps) {
     const fallbackStep = typeof window !== 'undefined' && window.innerWidth < 640 ? 218 : 232;
     const step = cardStrideRef.current > 0 ? cardStrideRef.current : fallbackStep;
     velocityRef.current = 0;
-    pendingNudgeRef.current += direction === 'next' ? step : -step;
+    const delta = direction === 'next' ? step : -step;
+    if (reducedMotionRef.current) {
+      offsetRef.current = wrapTrackOffset(offsetRef.current + delta, setWidthRef.current);
+      applyTransform();
+      return;
+    }
+    pendingNudgeRef.current += delta;
     pauseAutoUntilRef.current = performance.now() + 2400;
-  }, []);
+  }, [applyTransform]);
 
   // Measure track geometry & keep synced via ResizeObserver + IntersectionObserver
   useEffect(() => {
@@ -239,9 +245,9 @@ export function HomeEndingSoon({ endingSoonAuctions }: HomeEndingSoonProps) {
     if ('IntersectionObserver' in window && viewportRef.current) {
       intersectionObserver = new IntersectionObserver(
         ([entry]) => {
-          inViewRef.current = entry.isIntersecting;
+          setInView(entry.isIntersecting);
         },
-        { rootMargin: '200px 0px' }
+        { rootMargin: '0px' }
       );
       intersectionObserver.observe(viewportRef.current);
     }
@@ -323,7 +329,7 @@ export function HomeEndingSoon({ endingSoonAuctions }: HomeEndingSoonProps) {
       const releaseVx = wasHorizontal && !staleTouch ? d.vxPxPerMs * 1000 : 0;
 
       if (wasHorizontal) {
-        velocityRef.current = Math.max(-2200, Math.min(2200, releaseVx));
+        velocityRef.current = reducedMotionRef.current ? 0 : Math.max(-2200, Math.min(2200, releaseVx));
         pauseAutoUntilRef.current = performance.now() + 1800;
         if (d.movedPx > 8) {
           suppressClickUntilRef.current = performance.now() + 320;
@@ -382,7 +388,7 @@ export function HomeEndingSoon({ endingSoonAuctions }: HomeEndingSoonProps) {
   useEffect(() => {
     if (trackItems.length < 2) return;
 
-    if (focused) return;
+    if (!inView || focused) return;
     const AUTO_GLIDE_SPEED = -28; // Calm continuous right-to-left flow (px/sec)
     let rafId = 0;
     let lastTime = performance.now();
@@ -394,7 +400,7 @@ export function HomeEndingSoon({ endingSoonAuctions }: HomeEndingSoonProps) {
       const setWidth = setWidthRef.current;
       const isActivelyDraggingX = dragRef.current.active && dragRef.current.axis === 'x';
 
-      if (setWidth > 0 && inViewRef.current && !document.hidden && !isActivelyDraggingX) {
+      if (setWidth > 0 && !document.hidden && !isActivelyDraggingX) {
         let nextOffset = offsetRef.current;
         let moved = false;
 
@@ -450,7 +456,7 @@ export function HomeEndingSoon({ endingSoonAuctions }: HomeEndingSoonProps) {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [applyTransform, trackItems.length, paused, focused]);
+  }, [applyTransform, trackItems.length, paused, focused, inView]);
 
   const handleClickCapture = useCallback((e: React.MouseEvent) => {
     if (performance.now() < suppressClickUntilRef.current) {

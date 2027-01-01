@@ -3,10 +3,12 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Pause, Play } from 'lucide-react';
+import { FloatingSiteActions } from './floating-site-actions';
 import { HeroAuctionCard } from '@/components/hero-auction-card';
 import type { MarketplacePlate } from '@/modules/marketplace/types';
 
 interface HeroCinematicProps {
+  whatsappNumber?: string;
   initialPlate?: MarketplacePlate;
   hasAnnouncement?: boolean;
   allLivePlates: MarketplacePlate[];
@@ -14,7 +16,7 @@ interface HeroCinematicProps {
   asOf: number;
 }
 
-export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf, hasAnnouncement }: HeroCinematicProps) {
+export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf, hasAnnouncement, whatsappNumber }: HeroCinematicProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   // Keep the header reveal, description, actions and carousel in sync.
@@ -34,28 +36,47 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
 
   const [playing, setPlaying] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
+  const userPaused = useRef(false);
+  const [outOfView, setOutOfView] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let inView = true;
     const sync = () => {
-      if (motion.matches) {
+      setOutOfView(!inView || document.hidden);
+      if (motion.matches) skipToRevealed();
+      if (motion.matches || !inView || document.hidden || userPaused.current) {
         video.pause();
-        skipToRevealed();
-      } else {
-        video.muted = true;
-        video.playbackRate = 1.15;
-        void video.play().catch(() => {});
+        return;
       }
+      video.muted = true;
+      video.playbackRate = 1.15;
+      void video.play().catch(() => {});
     };
-    sync();
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(video);
     motion.addEventListener('change', sync);
-    return () => motion.removeEventListener('change', sync);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', sync);
+      document.removeEventListener('visibilitychange', sync);
+      video.pause();
+    };
   }, [skipToRevealed]);
 
   // Choreographed Staggered Timers - Snappy, silky entrance without empty pauses
   useEffect(() => {
+    if ((window as { __fbsHeroRevealed?: boolean }).__fbsHeroRevealed ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      skipToRevealed();
+      return;
+    }
     const t1 = setTimeout(() => {
       setStage((prev) => (prev < 1 ? 1 : prev));
       if (typeof window !== 'undefined') {
@@ -96,7 +117,6 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
     };
   }, [skipToRevealed]);
 
-  const isFullyRevealed = stage >= 4;
   const exploreAuctionsLink = (
     <Link
       href="/auctions"
@@ -144,20 +164,6 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
           />
         </div>
 
-        {/* ============================================================== */}
-        {/* 2. CINEMATIC INTRO TIMELINE                                    */}
-        {/* ============================================================== */}
-        {!isFullyRevealed && (
-          <div className="fixed top-0 inset-x-0 h-[2.5px] bg-black/30 z-[60] pointer-events-none">
-            <div
-              className="h-full bg-gradient-to-r from-gold via-gold-light to-gold shadow-[0_0_12px_#d9b87f]"
-              style={{
-                animation: 'introProgress 600ms linear forwards'
-              }}
-            />
-          </div>
-        )}
-
         <div className="hero-grid-layout relative z-10">
           <div id="hero-content-column" className="w-full min-w-0 text-center lg:text-start">
             <h1 className="pf-type-h1 font-bold leading-[1.25] tracking-tight text-white drop-shadow-md">
@@ -166,7 +172,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
               <span>تبدأ من هنا</span>
             </h1>
             <p
-              className={`mt-4 text-balance text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] transition-all duration-500 ease-out ${stage >= 2
+              className={`mt-4 text-balance text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] fbs-intro-part ${stage >= 2
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-90 translate-y-2'
               }`}
@@ -175,7 +181,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
             </p>
 
             <div
-              className={`pf-actions mx-auto mt-6 flex w-full items-center gap-2 transition-all duration-500 ease-out lg:mx-0 lg:w-fit ${stage >= 3
+              className={`pf-actions mx-auto mt-6 flex w-full items-center gap-2 fbs-intro-part lg:mx-0 lg:w-fit ${stage >= 3
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-90 translate-y-2'
               }`}
@@ -185,13 +191,14 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
           </div>
 
           <div
-            className={`hero-live-slot relative w-full min-w-0 transition-all duration-500 ease-out empty:hidden ${stage >= 4
+            className={`hero-live-slot relative w-full min-w-0 fbs-intro-part empty:hidden ${stage >= 4
               ? 'opacity-100 translate-y-0 scale-100'
               : 'opacity-90 translate-y-2'
             }`}
           >
             <HeroAuctionCard
               key={allLivePlates.map(p => `${p.auction?.id}:${p.auction?.version}:${p.auction?.endsAt}`).join(',')}
+              outOfView={outOfView}
               initialPlate={initialPlate}
               allLivePlates={allLivePlates}
               pastAuctions={pastAuctions}
@@ -207,12 +214,17 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
             aria-label={playing ? 'إيقاف فيديو الخلفية' : 'تشغيل فيديو الخلفية'}
             onClick={() => {
               const video = videoRef.current;
-              if (video?.paused) void video.play().catch(() => {});
-              else video?.pause();
+              if (!video) return;
+              userPaused.current = !video.paused;
+              if (video.paused) void video.play().catch(() => {});
+              else video.pause();
             }}
           >
             {playing ? <Pause size={16} /> : <Play size={16} />}
           </button>
+        )}
+        {whatsappNumber !== undefined && (
+          <FloatingSiteActions placement="home" whatsappNumber={whatsappNumber} />
         )}
       </section>
     </div>

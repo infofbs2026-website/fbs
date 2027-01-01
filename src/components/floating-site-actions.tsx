@@ -2,24 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { Store } from 'lucide-react';
 import styles from './floating-site-actions.module.css';
-
-// Match the existing contact links until the official WhatsApp number is set.
-const DEFAULT_WHATSAPP_NUMBER = '966500000000';
-const HIDDEN_ROUTES = [
-  '/account',
-  '/fbs-console',
-  '/auction-room',
-  '/studio-3d',
-  '/login',
-  '/register',
-  '/forgot-password',
-  '/reset-password',
-  '/verify',
-  '/auth',
-];
 
 function WhatsAppIcon() {
   return (
@@ -41,75 +25,65 @@ function WhatsAppIcon() {
   );
 }
 
-export function FloatingSiteActions({ whatsappNumber }: { whatsappNumber?: string }) {
-  const pathname = usePathname();
-  const actions = useRef<HTMLElement>(null);
+type Props = {
+  placement: 'home' | 'catalog';
+  whatsappNumber: string;
+};
 
-  // Keep the shortcuts out of the way of small screens' browsing controls.
+export function FloatingSiteActions({ placement, whatsappNumber }: Props) {
+  const actions = useRef<HTMLElement>(null);
+  const number = whatsappNumber.replace(/\D/g, '');
+  const home = placement === 'home';
+
+  // Desktop tabs live in the page margins. On phones the page itself carries
+  // them out of view, so no scroll listener or tap-target sampling is needed.
   useEffect(() => {
     const bar = actions.current;
-    if (!bar) return;
-    const media = window.matchMedia('(max-width: 1023px)');
-    const links = Array.from(bar.querySelectorAll('a'));
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      for (const link of links) {
-        const { left, top, width, height } = link.getBoundingClientRect();
-        const blocked = media.matches && [0.2, 0.5, 0.8].some(fraction =>
-          document.elementsFromPoint(left + width / 2, top + height * fraction)
-            .some(el => !bar.contains(el) && el.matches('button, input, select, a, summary, h1, h2, h3'))
-        );
-        link.style.visibility = blocked && link !== document.activeElement ? 'hidden' : '';
+    if (!bar || !('IntersectionObserver' in window)) return;
+    const hero = home ? bar.closest('section') : null;
+    const contact = document.querySelector('[aria-labelledby="seller-title"]');
+    const footer = document.querySelector('footer');
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const key = entry.target === hero ? 'data-past-hero'
+          : entry.target === footer ? 'data-at-footer' : 'data-at-contact';
+        bar.toggleAttribute(key, entry.target === hero ? !entry.isIntersecting : entry.isIntersecting);
       }
-    };
-    const schedule = () => { if (!frame && media.matches) frame = requestAnimationFrame(measure); };
-    const resize = new ResizeObserver(schedule);
-    resize.observe(document.body);
-    schedule();
-    window.addEventListener('scroll', schedule, { passive: true });
-    media.addEventListener('change', measure);
-    window.addEventListener('resize', schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      resize.disconnect();
-      window.removeEventListener('scroll', schedule);
-      media.removeEventListener('change', measure);
-      window.removeEventListener('resize', schedule);
-    };
-  }, [pathname]);
+    });
+    if (hero) observer.observe(hero);
+    if (contact) observer.observe(contact);
+    if (footer) observer.observe(footer);
+    return () => observer.disconnect();
+  }, [home]);
 
-  if (!pathname || HIDDEN_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
-    return null;
-  }
-
-  const cleanWa = (whatsappNumber ?? DEFAULT_WHATSAPP_NUMBER).replace(/[^0-9]/g, '') || DEFAULT_WHATSAPP_NUMBER;
-  const whatsappUrl = `https://wa.me/${cleanWa}`;
+  if (!home && !number) return null;
 
   return (
-    <nav ref={actions} className={styles.actions} aria-label="روابط سريعة">
-      <a
-        className={`${styles.action} ${styles.whatsapp}`}
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="تواصل مع FBS عبر واتساب (يفتح في نافذة جديدة)"
-        title="تواصل عبر واتساب"
-        data-floating-action="whatsapp"
-      >
-        <WhatsAppIcon />
-      </a>
-      {pathname === '/' ? (
+    <nav ref={actions} className={styles.actions} data-placement={placement} aria-label="روابط سريعة">
+      {number && (
+        <a
+          className={`${styles.action} ${styles.whatsapp}`}
+          href={`https://wa.me/${number}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="واتساب، تواصل مع FBS في نافذة جديدة"
+          data-floating-action="whatsapp"
+        >
+          <span className={styles.label}>واتساب</span>
+          <span className={styles.icon}><WhatsAppIcon /></span>
+        </a>
+      )}
+      {home && (
         <Link
           className={`${styles.action} ${styles.store}`}
           href="/plates"
-          aria-label="تصفح متجر اللوحات"
-          title="متجر اللوحات"
+          aria-label="المتجر، تصفح اللوحات"
           data-floating-action="store"
         >
-          <Store aria-hidden="true" strokeWidth={1.8} />
+          <span className={styles.icon}><Store aria-hidden="true" strokeWidth={1.8} /></span>
+          <span className={styles.label}>المتجر</span>
         </Link>
-      ) : null}
+      )}
     </nav>
   );
 }

@@ -60,6 +60,7 @@ export default async function Home() {
   return (
     <>
       <HeroCinematic
+        whatsappNumber={siteSettings.whatsappNumber}
         hasAnnouncement={Boolean(siteSettings.announcementEnabled && siteSettings.announcementText.trim())}
         initialPlate={heroAuctions[0] ?? pastAuctions[0]}
         pastAuctions={pastAuctions}
