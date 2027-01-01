@@ -318,22 +318,16 @@ export function PlateCard({
       {/* 1. Header:
           - Store mode: Plate Type (Right) & Wishlist + Cart + Share Actions (Left)
           - Auction mode: Status Badge (Right) & Plate Type + Share Action (Left) */}
-      <div className="flex flex-wrap items-center justify-between gap-1 pb-2 border-b border-[#ECE9E2] pf-type-micro whitespace-nowrap">
+      <div data-plate-card-header={isStore ? "store" : "auction"} className={`fbs-plate-card-header flex items-center justify-between border-b border-[#ECE9E2] pf-type-micro whitespace-nowrap ${isStore ? "flex-nowrap gap-0" : "flex-wrap gap-1"}`}>
         {isStore ? (
           <>
             <span
-              className={`inline-flex items-center rounded-lg px-2.5 py-1 pf-type-micro font-semibold shrink-0 ${
-                isTransport
-                  ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
-                  : isSmall
-                    ? 'bg-slate-100 text-slate-700 border border-slate-200'
-                    : 'bg-[#FAF9F6] text-[#14243C] border border-[#E5E2D9]'
-              }`}
+              className="fbs-plate-type shrink-0"
             >
               <span>{typeLabel}</span>
             </span>
 
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="fbs-plate-card-actions flex items-center shrink-0">
               <button
                 type="button"
                 onClick={(e) => {
@@ -342,11 +336,10 @@ export function PlateCard({
                 }}
                 aria-label={isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
                 title={isFavorite ? 'في المفضلة' : 'إضافة للمفضلة'}
-                className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-all active:scale-95 ${
-                  isFavorite
-                    ? 'border-rose-300 bg-rose-50 text-rose-600 shadow-2xs'
-                    : 'border-[#E5E2D9] bg-[#FAF9F6] text-slate-500 hover:border-rose-300 hover:bg-rose-50/60 hover:text-rose-600'
-                }`}
+                data-card-action="favorite"
+                data-active={isFavorite || undefined}
+                aria-pressed={isFavorite}
+                className="fbs-card-action-icon flex items-center justify-center shrink-0"
               >
                 <Heart size={13} className={isFavorite ? 'fill-rose-500 text-rose-600' : ''} />
               </button>
@@ -359,16 +352,15 @@ export function PlateCard({
                 }}
                 aria-label={isInCart ? 'في سلة الشراء' : 'إضافة إلى سلة الشراء'}
                 title={isInCart ? 'مضافة في سلة الشراء' : 'إضافة لسلة الشراء'}
-                className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-all active:scale-95 ${
-                  isInCart
-                    ? 'border-[#9E7B35] bg-[#FAF7F0] text-[#8C6B2D] shadow-2xs'
-                    : 'border-[#E5E2D9] bg-[#FAF9F6] text-slate-500 hover:border-[#D9BB81] hover:bg-[#FAF7F0] hover:text-[#8C6B2D]'
-                }`}
+                data-card-action="cart"
+                data-active={isInCart || undefined}
+                aria-pressed={isInCart}
+                className="fbs-card-action-icon flex items-center justify-center shrink-0"
               >
                 {isInCart ? <Check size={13} strokeWidth={2.5} /> : <ShoppingCart size={13} />}
               </button>
 
-              <SharePlateButton slug={plate.slug} plateLabel={plateLabel} size="sm" />
+              <SharePlateButton slug={plate.slug} plateLabel={plateLabel} size="md" className="fbs-card-action-icon" />
             </div>
           </>
         ) : (
@@ -394,18 +386,12 @@ export function PlateCard({
 
             <div className="flex items-center gap-1 shrink-0">
               <span
-                className={`inline-flex items-center rounded-lg px-2.5 py-1 pf-type-micro font-bold shadow-2xs ${
-                  isTransport
-                    ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
-                    : isSmall
-                      ? 'bg-slate-100 text-slate-700 border border-slate-200'
-                      : 'bg-[#FAF9F6] text-[#14243C] border border-[#E5E2D9]'
-                }`}
+                className="fbs-plate-type shrink-0"
               >
                 <span>{typeLabel}</span>
               </span>
 
-              <SharePlateButton slug={plate.slug} plateLabel={plateLabel} size="sm" />
+              <SharePlateButton slug={plate.slug} plateLabel={plateLabel} size="md" className="fbs-card-action-icon" />
             </div>
           </>
         )}

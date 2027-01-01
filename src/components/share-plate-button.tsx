@@ -97,6 +97,8 @@ export function SharePlateButton({
         aria-label={copied ? 'تم نسخ رابط اللوحة' : 'مشاركة رابط اللوحة'}
         title={copied ? 'تم نسخ رابط اللوحة' : 'مشاركة اللوحة عبر الرابط'}
         data-pf-action="share-plate"
+        data-card-action="share"
+        data-active={copied || undefined}
         className={`flex ${dims} items-center justify-center border transition-all active:scale-95 shrink-0 ${
           copied
             ? 'border-emerald-300 bg-emerald-50 text-emerald-600 shadow-2xs'

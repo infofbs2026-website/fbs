@@ -1223,7 +1223,7 @@ select:-webkit-autofill:focus {
   min-block-size: 2.75rem;
   min-inline-size: 2.75rem;
 }
-.fbs-catalog [data-pf-audit="plate-card"] button svg { width: 1rem; height: 1rem; }
+.fbs-catalog [data-pf-audit="plate-card"] button:not(.fbs-card-action-icon) svg { width: 1rem; height: 1rem; }
 .fbs-catalog [data-pf-audit="plate-card"] > a { min-block-size: clamp(7rem, 10vw, 10rem); }
 footer li a, footer a[href^="https://wa.me"] { min-block-size: 2.75rem; }
 
@@ -1320,3 +1320,37 @@ footer li a, footer a[href^="https://wa.me"] { min-block-size: 2.75rem; }
   .hero-plate-layer { transition: none; translate: 0 0; }
   .hero-plate-layer[data-hero-plate-state="outgoing"] { visibility: hidden; opacity: 0; }
 }
+
+/* Editorial plate-card metadata: one line, unboxed type and isolated touch targets. */
+.fbs-plate-card-header { min-width: 0; padding-block-end: .25rem; }
+.fbs-plate-type {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-navy, #08162b);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.fbs-plate-card-actions { gap: 0; }
+.fbs-card-action-icon,
+.fbs-home-share {
+  inline-size: 44px;
+  block-size: 44px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-ink-soft, #48586d);
+  transition: color 180ms var(--ease-standard), transform 180ms var(--ease-standard);
+}
+.fbs-card-action-icon svg, .fbs-home-share svg { width: 18px; height: 18px; }
+.fbs-card-action-icon:hover, .fbs-home-share:hover { color: var(--color-bronze, #795822); background: transparent; }
+.fbs-card-action-icon:focus-visible, .fbs-home-share:focus-visible {
+  outline: 2px solid var(--color-bronze, #795822);
+  outline-offset: -3px;
+}
+.fbs-card-action-icon[data-active], .fbs-home-share[data-active] { color: var(--color-bronze, #795822); }
+.fbs-card-action-icon[data-active][data-card-action="favorite"] { color: #be123c; }
+.fbs-card-action-icon[data-active][data-card-action="share"], .fbs-home-share[data-active] { color: #047857; }

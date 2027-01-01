@@ -6,8 +6,20 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { fallbackPlates } from '@/modules/marketplace/mock-data';
 import Home from '@/app/page';
 import { HomeLiveAuctions } from '@/components/home/home-live-auctions';
+import { PlateCard } from '@/components/ui';
 
 describe('home inventory', () => {
+  it('keeps store actions and the plain plate type together in one header', () => {
+    const plate = fallbackPlates.find(p => !p.auction)!;
+    const html = renderToStaticMarkup(PlateCard({ plate, mode: 'store', isFavorite: true, isInCart: true }));
+    expect(html).toContain('data-plate-card-header="store"');
+    expect(html).toContain('fbs-plate-type');
+    const header = html.slice(html.indexOf('data-plate-card-header="store"'), html.indexOf('data-pf-proportional="saudi-plate"'));
+    expect(header.match(/data-card-action=/g)).toHaveLength(3);
+    expect(header).toContain('aria-pressed="true"');
+    expect(header).toContain('fbs-card-action-icon');
+  });
+
   it('shows a separate sharing action without a city label in a direct-sale home card', () => {
     const plate = { ...fallbackPlates.find(p => !p.auction)!, city: 'مدينة اختبار لا تعرض' };
     const html = renderToStaticMarkup(HomeLiveAuctions({ liveAuctions: [plate] })!);
