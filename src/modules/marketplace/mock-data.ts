@@ -1,3 +1,4 @@
+import { selectedPlateTypes } from './type-filter';
 import type { MarketplacePlate } from './types';
 import { matchesPlateSearch, parsePlateSearch } from './plate-search';
 
@@ -494,16 +495,15 @@ export function filterFallbackPlates(
   }
 
   if (filter.type) {
+    const selected = selectedPlateTypes(filter.type);
     const t = filter.type.trim().toLowerCase();
-    if (t.includes('نقل') || t.includes('transport')) {
-      list = list.filter((p) => p.type.toLowerCase().includes('نقل') || p.type.toLowerCase().includes('transport'));
-    } else if (t.includes('صغير') || t.includes('small') || t.includes('رياض')) {
-      list = list.filter((p) => p.type.toLowerCase().includes('صغير') || p.type.toLowerCase().includes('small') || p.type.toLowerCase().includes('رياض'));
-    } else if (t.includes('خصوص') || t.includes('private')) {
-      list = list.filter((p) => p.type.toLowerCase().includes('خصوص') || p.type.toLowerCase().includes('private'));
-    } else {
-      list = list.filter((p) => p.type.toLowerCase().includes(t));
-    }
+    list = list.filter(p => {
+      const type = p.type.toLowerCase();
+      if (!selected.length) return type.includes(t);
+      return selected.some(value => value === 'نقل' ? /نقل|transport/.test(type)
+        : value === 'صغيرة' ? /صغير|small|رياض|sports/.test(type)
+        : /خصوص|private/.test(type));
+    });
   }
 
   if (filter.digitsCount && /^[1-4]$/.test(filter.digitsCount)) {

@@ -2,6 +2,7 @@ import 'server-only';
 import { createAdminClient } from '@/lib/supabase/server';
 import type { MarketplaceAuction, MarketplacePlate, MarketplaceQuery, MarketplaceResult } from './types';
 import { parsePlateSearch } from './plate-search';
+import { plateTypeOptions, selectedPlateTypes } from './type-filter';
 
 type Row = Record<string, unknown>;
 const text = (value: unknown) => typeof value === 'string' ? value : String(value ?? '');
@@ -65,11 +66,11 @@ export async function getMarketplace(input: MarketplaceQuery = {}): Promise<Mark
       if (search.digits) query = query.ilike('numbers', `%${search.digits}%`);
     }
     if (input.type) {
-      const t = input.type.trim();
-      if (t === 'نقل' || t === 'transport') query = query.ilike('type', '%نقل%');
-      else if (t === 'صغيرة' || t === 'small' || t === 'sports') query = query.ilike('type', '%صغير%');
-      else if (t === 'خصوصي' || t === 'private') query = query.ilike('type', '%خصوص%');
-      else query = query.ilike('type', `%${t}%`);
+      const types = selectedPlateTypes(input.type);
+      const patterns = plateTypeOptions.filter(option => types.includes(option.value)).map(option => option.pattern);
+      if (patterns.length === 1) query = query.ilike('type', `%${patterns[0]}%`);
+      else if (patterns.length > 1) query = query.or(patterns.map(pattern => `type.ilike.%${pattern}%`).join(','));
+      else query = query.ilike('type', `%${input.type.trim()}%`);
     }
     if (input.city) query = query.eq('city', input.city);
     if (input.status) query = query.eq('status', input.status);

@@ -93,3 +93,18 @@ describe('database plate search', () => {
     expect(result.plates).toEqual([]);
   });
 });
+
+describe('plate type checkbox filter', () => {
+  it('uses an OR for selected plate categories instead of matching the comma-separated string', async () => {
+    const filters: string[] = [];
+    const platesQuery = {
+      or: (value: string) => { filters.push(value); return platesQuery; },
+      order: () => platesQuery,
+      range: async () => ({ data: [], error: null, count: 0 }),
+    };
+    mocks.admin.mockReturnValue({ from: () => ({ select: () => platesQuery }) });
+    const result = await getMarketplace({ type: 'خصوصي,نقل' });
+    expect(filters).toEqual(['type.ilike.%خصوص%,type.ilike.%نقل%']);
+    expect(result.available).toBe(true);
+  });
+});

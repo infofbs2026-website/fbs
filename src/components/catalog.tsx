@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { Check, RotateCcw, X } from 'lucide-react';
-import { PlateCardSkeletonGrid, PlateVisualizer } from './ui';
+import { RotateCcw, X } from 'lucide-react';
+import { PlateCardSkeletonGrid } from './ui';
 import { getSiteSettings } from '@/lib/site-settings';
 import { FloatingSiteActions } from './floating-site-actions';
 import { CatalogStage } from './catalog-views';
 import { StoreHeaderActions } from './store-header-actions';
 import styles from './catalog-type-selector.module.css';
+import { CatalogTypeOptions } from './catalog-type-options';
+import { plateTypeOptions, selectedPlateTypes } from '@/modules/marketplace/type-filter';
 import { getMarketplace, getReferenceData } from '@/modules/marketplace/service';
 import type { MarketplaceQuery } from '@/modules/marketplace/types';
 
@@ -116,18 +118,6 @@ export async function Catalog({
       ? `/auctions/${auctionFilter.toLowerCase()}`
       : (auctionFilter ? '/auctions' : '/plates');
 
-  function makeTypeUrl(targetType: string) {
-    const p = new URLSearchParams(clean);
-    if (clean.type === targetType) {
-      p.delete('type');
-    } else {
-      p.set('type', targetType);
-    }
-    p.delete('page');
-    const qs = p.toString();
-    return qs ? `${currentPath}?${qs}` : currentPath;
-  }
-
   const letterLabels: Record<string, string> = {
     '3_same': '3 حروف متطابقة',
     '2_same': 'حرفين متطابقة',
@@ -155,7 +145,8 @@ export async function Catalog({
   function removeFilterUrl(key: string, valueToRemove?: string) {
     const p = new URLSearchParams(clean);
     if (valueToRemove && p.has(key)) {
-      const existing = p.get(key)!.split(',').filter((v) => v !== valueToRemove);
+      const values = key === 'type' ? selectedPlateTypes(p.get(key) ?? '') : p.get(key)!.split(',');
+      const existing = values.filter((v) => v !== valueToRemove);
       if (existing.length > 0) {
         p.set(key, existing.join(','));
       } else {
@@ -163,6 +154,7 @@ export async function Catalog({
       }
     } else {
       p.delete(key);
+      if (key === 'minPrice') p.delete('maxPrice');
     }
     p.delete('page');
     const qs = p.toString();
@@ -319,125 +311,7 @@ export async function Catalog({
           {/* Top Luxury Gold Accent Line */}
           <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#d9b87f]/80 to-transparent pointer-events-none" />
 
-          {/* Ambient Subtle Radial Glow */}
-
-
-          {clean.type && (
-            <div className="relative z-10 flex items-center justify-end mb-2">
-              <Link
-                href={removeFilterUrl('type')}
-                className="group inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3 min-h-11 text-sm font-bold text-rose-300 hover:bg-rose-500/25 transition-colors shadow-xs"
-              >
-                <RotateCcw size={12} className="transition-transform group-hover:-rotate-90" />
-                <span>عرض جميع الفئات</span>
-              </Link>
-            </div>
-          )}
-
-          {/* 3 Frameless Plate Selectors - Label Above + Direct Plate Preview */}
-          <div className="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 items-center">
-            {/* Plate 1: خصوصي */}
-            <Link
-              href={makeTypeUrl('خصوصي')}
-              className="group relative flex min-h-11 items-center justify-between gap-2 sm:flex-col sm:justify-center py-1 transition-all duration-300 cursor-pointer"
-            >
-              <div
-                className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 pf-type-caption font-bold transition-all ${
-                  clean.type === 'خصوصي'
-                    ? 'bg-[#D9BB81] text-navy-deep font-bold'
-                    : 'text-slate-200 group-hover:text-gold-light'
-                }`}
-              >
-                {clean.type === 'خصوصي' && <Check size={13} strokeWidth={3} />}
-                <span>خصوصي</span>
-              </div>
-
-              <div
-                className={`${styles.preview} transition-all duration-300 group-hover:-translate-y-1 ${
-                  clean.type === 'خصوصي'
-                    ? 'scale-[1.01]'
-                    : 'opacity-92 group-hover:opacity-100'
-                }`}
-              >
-                <PlateVisualizer
-                  lettersAr={['ب', 'ط', 'ل']}
-                  lettersEn={['L', 'T', 'B']}
-                  numbers="8888"
-                  plateType="خصوصي"
-                  compact
-                  dark
-                />
-              </div>
-            </Link>
-
-            {/* Plate 2: صغيرة رياضية */}
-            <Link
-              href={makeTypeUrl('صغيرة')}
-              className="group relative flex min-h-11 items-center justify-between gap-2 sm:flex-col sm:justify-center py-1 transition-all duration-300 cursor-pointer"
-            >
-              <div
-                className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 pf-type-caption font-bold transition-all ${
-                  clean.type === 'صغيرة'
-                    ? 'bg-[#D9BB81] text-navy-deep font-bold'
-                    : 'text-slate-200 group-hover:text-gold-light'
-                }`}
-              >
-                {clean.type === 'صغيرة' && <Check size={13} strokeWidth={3} />}
-                <span>صغيرة رياضية</span>
-              </div>
-
-              <div
-                className={`${styles.preview} transition-all duration-300 group-hover:-translate-y-1 ${
-                  clean.type === 'صغيرة'
-                    ? 'scale-[1.01]'
-                    : 'opacity-92 group-hover:opacity-100'
-                }`}
-              >
-                <PlateVisualizer
-                  lettersAr={['ك', 'د', 'س']}
-                  lettersEn={['K', 'D', 'S']}
-                  numbers="3471"
-                  plateType="صغيرة"
-                  compact
-                  dark
-                />
-              </div>
-            </Link>
-
-            {/* Plate 3: نقل خاص */}
-            <Link
-              href={makeTypeUrl('نقل')}
-              className="group relative flex min-h-11 items-center justify-between gap-2 sm:flex-col sm:justify-center py-1 transition-all duration-300 cursor-pointer"
-            >
-              <div
-                className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 pf-type-caption font-bold transition-all ${
-                  clean.type === 'نقل'
-                    ? 'bg-[#D9BB81] text-navy-deep font-bold'
-                    : 'text-slate-200 group-hover:text-gold-light'
-                }`}
-              >
-                {clean.type === 'نقل' && <Check size={13} strokeWidth={3} />}
-                <span>نقل خاص</span>
-              </div>
-
-              <div
-                className={`${styles.preview} transition-all duration-300 group-hover:-translate-y-1 ${
-                  clean.type === 'نقل'
-                    ? 'scale-[1.01]'
-                    : 'opacity-92 group-hover:opacity-100'
-                }`}
-              >
-                <PlateVisualizer
-                  lettersAr={['ن', 'ق', 'ل']}
-                  lettersEn={['L', 'G', 'N']}
-                  numbers="7341"
-                  plateType="نقل"
-                  compact
-                  dark
-                />
-              </div>
-            </Link>
-          </div>
+          <CatalogTypeOptions currentPath={currentPath} initialType={clean.type} />
 
           {/* Active Filter Chips Bar (التصفيات) */}
           {(clean.type ||
@@ -450,24 +324,24 @@ export async function Catalog({
             clean.priceRange ||
             clean.lettersPattern ||
             clean.numbersPattern) && (
-              <div className="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-slate-300 font-bold ms-1">التصفيات النشطة:</span>
+              <div className={styles.filterSummary} data-catalog-filter-summary>
+                <span className={styles.summaryTitle}>التصفية</span>
+                <div className={styles.filterChips} role="group" aria-label="التصفيات النشطة">
 
-                {clean.type && (
-                  <Link
-                    href={removeFilterUrl('type')}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-slate-200 font-bold hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-400/40 border border-white/15 transition-colors"
-                  >
-                    <span>نوع اللوحة: {clean.type}</span>
-                    <X size={12} />
-                  </Link>
-                )}
+                {clean.type && (selectedPlateTypes(clean.type).length
+                  ? selectedPlateTypes(clean.type)
+                  : [clean.type]).map(type => (
+                    <Link key={type} href={removeFilterUrl('type', type)} className={styles.filterChip} aria-label={`إزالة تصفية ${type}`}>
+                      <span>{plateTypeOptions.find(option => option.value === type)?.label ?? type}</span>
+                      <X size={14} aria-hidden="true" />
+                    </Link>
+                  ))}
 
                 {/* Price Range Chip */}
                 {(clean.minPrice || clean.maxPrice) && (
                   <Link
                     href={removeFilterUrl('minPrice')}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-slate-200 font-bold hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-400/40 border border-white/15 transition-colors"
+                    className={styles.filterChip}
                   >
                     <span>
                       السعر:{' '}
@@ -481,7 +355,7 @@ export async function Catalog({
                 {clean.priceRange && (
                   <Link
                     href={removeFilterUrl('priceRange')}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-slate-200 font-bold hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-400/40 border border-white/15 transition-colors"
+                    className={styles.filterChip}
                   >
                     <span>السعر: {priceRangeLabels[clean.priceRange] || clean.priceRange}</span>
                     <X size={12} />
@@ -494,7 +368,7 @@ export async function Catalog({
                     <Link
                       key={pat}
                       href={removeFilterUrl('lettersPattern', pat)}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 font-bold hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-400/40 transition-colors"
+                      className={styles.filterChip}
                     >
                       <span>حروف: {letterLabels[pat] || pat}</span>
                       <X size={12} />
@@ -507,7 +381,7 @@ export async function Catalog({
                     <Link
                       key={pat}
                       href={removeFilterUrl('numbersPattern', pat)}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30 px-3 py-1 font-bold hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-400/40 transition-colors"
+                      className={styles.filterChip}
                     >
                       <span>أرقام: {numberLabels[pat] || pat}</span>
                       <X size={12} />
@@ -517,7 +391,7 @@ export async function Catalog({
                 {clean.digitsCount && (
                   <Link
                     href={removeFilterUrl('digitsCount')}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-slate-200 font-bold hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-400/40 border border-white/15 transition-colors"
+                    className={styles.filterChip}
                   >
                     <span>الخانة: {clean.digitsCount} {clean.digitsCount === '1' ? 'رقم' : 'أرقام'}</span>
                     <X size={12} />
@@ -527,7 +401,7 @@ export async function Catalog({
                 {clean.city && (
                   <Link
                     href={removeFilterUrl('city')}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-slate-200 font-bold hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-400/40 border border-white/15 transition-colors"
+                    className={styles.filterChip}
                   >
                     <span>المدينة: {clean.city}</span>
                     <X size={12} />
@@ -537,7 +411,7 @@ export async function Catalog({
                 {clean.featured && (
                   <Link
                     href={removeFilterUrl('featured')}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-gold/20 text-gold-light border border-gold/40 px-3 py-1 font-bold hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-400/40 transition-colors"
+                    className={styles.filterChip}
                   >
                     <TabIconElite className="w-3.5 h-3.5 text-gold" />
                     <span>لوحات النخبة</span>
@@ -548,16 +422,17 @@ export async function Catalog({
                 {clean.q && (
                   <Link
                     href={removeFilterUrl('q')}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-slate-200 font-bold hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-400/40 border border-white/15 transition-colors"
+                    className={styles.filterChip}
                   >
                     <span>بحث: &quot;{clean.q}&quot;</span>
                     <X size={12} />
                   </Link>
                 )}
 
+                </div>
                 <Link
                   href={currentPath}
-                  className="ms-auto inline-flex items-center gap-1 min-h-11 text-sm font-bold text-rose-300 hover:text-rose-300 hover:underline"
+                  className={styles.clearFilters}
                 >
                   <RotateCcw size={11} />
                   <span>مسح الكل</span>
@@ -613,11 +488,11 @@ export function CatalogSkeleton() {
       <div className="relative bg-[#F2F0EA] flow-root pb-16 sm:pb-24">
         <section className={`fbs-frame relative z-30 -mt-10 sm:-mt-12 lg:-mt-14 mb-6 sm:mb-8 ${styles.selector}`}>
           <div className="rounded-xl border border-[#D9BB81]/35 bg-[#071020] px-3.5 sm:px-5 py-2.5 sm:py-3 shadow-xl">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 items-center">
+            <div className={styles.options}>
               {[1, 2, 3].map((i) => (
-                <div key={i} className="flex flex-col items-center gap-2 py-1">
-                  <div className="h-6 w-20 rounded-full skeleton-shimmer-dark" />
-                  <div className={`${styles.preview} aspect-[52/11] rounded-xl skeleton-shimmer-dark`} />
+                <div key={i} className={styles.option}>
+                  <div className={styles.optionLabel}><div className="h-5 w-20 rounded-md skeleton-shimmer-dark" /></div>
+                  <div className={`${styles.optionPreview} aspect-[52/11] rounded-lg skeleton-shimmer-dark`} />
                 </div>
               ))}
             </div>
