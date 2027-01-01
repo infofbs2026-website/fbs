@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Pause, Play } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { FloatingSiteActions } from './floating-site-actions';
 import { HeroAuctionCard } from '@/components/hero-auction-card';
 import type { MarketplacePlate } from '@/modules/marketplace/types';
@@ -34,9 +34,6 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
     }
   }, []);
 
-  const [playing, setPlaying] = useState(false);
-  const [videoReady, setVideoReady] = useState(false);
-  const userPaused = useRef(false);
   const [outOfView, setOutOfView] = useState(false);
 
   useEffect(() => {
@@ -47,7 +44,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
     const sync = () => {
       setOutOfView(!inView || document.hidden);
       if (motion.matches) skipToRevealed();
-      if (motion.matches || !inView || document.hidden || userPaused.current) {
+      if (motion.matches || !inView || document.hidden) {
         video.pause();
         return;
       }
@@ -145,9 +142,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
           <video
             ref={videoRef}
             playsInline
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            onLoadedMetadata={() => setVideoReady(true)}
+            aria-hidden="true"
             loop
             muted
             preload="none"
@@ -172,12 +167,12 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
               <span>تبدأ من هنا</span>
             </h1>
             <p
-              className={`mt-4 text-balance text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] fbs-intro-part ${stage >= 2
+              className={`mt-3 text-right text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] fbs-intro-part ${stage >= 2
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-90 translate-y-2'
               }`}
             >
-              اكتشف أندر لوحات المركبات في المملكة عبر المزادات المباشرة
+              اكتشف لوحات سعودية نادرة في مزادات مباشرة
             </p>
 
             <div
@@ -207,22 +202,6 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
             />
           </div>
         </div>
-        {videoReady && (
-          <button
-            type="button"
-            className="absolute bottom-2 left-1/2 z-10 flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-white/50 bg-navy/60 hover:bg-navy"
-            aria-label={playing ? 'إيقاف فيديو الخلفية' : 'تشغيل فيديو الخلفية'}
-            onClick={() => {
-              const video = videoRef.current;
-              if (!video) return;
-              userPaused.current = !video.paused;
-              if (video.paused) void video.play().catch(() => {});
-              else video.pause();
-            }}
-          >
-            {playing ? <Pause size={16} /> : <Play size={16} />}
-          </button>
-        )}
         {whatsappNumber !== undefined && (
           <FloatingSiteActions placement="home" whatsappNumber={whatsappNumber} />
         )}

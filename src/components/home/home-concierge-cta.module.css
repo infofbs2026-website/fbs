@@ -1,0 +1,78 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  background-color: #08162b;
+}
+
+.banner::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: min(100%, 106rem);
+  background:
+    linear-gradient(270deg, #08162b 40%, transparent 74%),
+    linear-gradient(0deg, #08162b66, transparent 32%),
+    url('/videos/fbs-hero-poster.webp') left 56% / max(64%, 42rem) auto no-repeat;
+}
+
+.content {
+  max-width: min(46%, 32rem);
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
+
+.wordmark {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline: .12em;
+}
+
+.wordmark svg {
+  width: 2.75em;
+  height: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .625rem;
+  margin-top: 1.5rem;
+}
+
+.actions > a {
+  flex: 1 0 auto;
+  padding-inline: .75rem;
+  gap: .5rem;
+}
+
+@media (width < 64rem) {
+  .actions > a { padding-inline: .5rem; }
+}
+
+@media (48rem <= width < 64rem) {
+  .banner::before {
+    background:
+      linear-gradient(270deg, #08162b 46%, transparent 78%),
+      url('/videos/fbs-hero-poster.webp') left 55% / auto 100% no-repeat;
+  }
+
+  .content { max-width: 49%; }
+}
+
+@media (width < 48rem) {
+  /* Keep the car under the actions, even when the copy wraps or grows. */
+  .banner::before {
+    top: auto;
+    height: 11rem;
+    width: min(100%, 19.5rem);
+    background:
+      linear-gradient(90deg, transparent 44%, #08162b 100%),
+      linear-gradient(180deg, #08162b 6%, rgb(8 22 43 / 26%) 42%, transparent),
+      url('/videos/fbs-hero-poster.webp') left -10px bottom -20px / auto 12rem no-repeat;
+  }
+
+  .content {
+    max-width: 28rem;
+    padding-block: 2.5rem 5rem;
+  }
+}

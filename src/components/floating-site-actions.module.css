@@ -1,8 +1,8 @@
 .actions {
-  --tab-size: 3rem;
+  --tab-size: 2.75rem;
   position: absolute;
   inset-inline: 0;
-  bottom: max(.5rem, env(safe-area-inset-bottom, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   z-index: 20;
   height: var(--tab-size);
   pointer-events: none;
@@ -37,13 +37,13 @@
   transition: transform var(--motion-press) var(--ease-standard);
 }
 
-.icon svg { width: 1.5rem; height: 1.5rem; }
+.icon svg { width: 1.3125rem; height: 1.3125rem; }
 .action:active .icon { transform: scale(.94); }
 
 .whatsapp {
   left: 0;
   padding-left: env(safe-area-inset-left, 0px);
-  border-radius: 0 .875rem .875rem 0;
+  border-radius: 0 .75rem .75rem 0;
   background: #096b49;
   color: #fff;
   box-shadow: inset -1px 0 0 rgb(255 255 255 / 32%);
@@ -52,7 +52,7 @@
 .store {
   right: 0;
   padding-right: env(safe-area-inset-right, 0px);
-  border-radius: .875rem 0 0 .875rem;
+  border-radius: .75rem 0 0 .75rem;
   background: var(--color-gold, #d9bb81);
   color: var(--color-navy, #08162b);
   box-shadow: inset 1px 0 0 rgb(8 22 43 / 20%);

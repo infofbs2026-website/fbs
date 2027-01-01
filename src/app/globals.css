@@ -232,7 +232,7 @@
 
   .fbs-home-hero {
     min-height: 100svh;
-    padding-block: clamp(96px, 13svh, 128px) calc(4rem + env(safe-area-inset-bottom, 0px));
+    padding-block: clamp(96px, 13svh, 128px) calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
 
   .hero-grid-layout {
@@ -245,15 +245,14 @@
   }
 
   @media (max-width: 639px) {
-    /* The action and card share their original mobile measure. Give the Arabic
-       heading extra room at narrow widths without shrinking the whole page. */
+    /* Align the supporting line and auction card without narrowing the heading. */
     .hero-grid-layout:has(#hero-auction-card) {
       margin-block-end: auto;
     }
     .hero-live-slot,
     #hero-content-column > .pf-actions,
     #hero-content-column > p {
-      max-width: min(calc(100% - 16px), clamp(280px, 74vw, 448px));
+      max-width: min(calc(100% - 16px), clamp(288px, 84vw, 448px));
       margin-inline: auto;
     }
   }
@@ -276,7 +275,7 @@
       gap: 32px;
     }
     .hero-grid-layout > #hero-content-column { max-width: 464px; }
-    .hero-live-slot { flex: 0 0 clamp(320px, 26vw, 360px); }
+    .hero-live-slot { flex: 0 0 clamp(336px, 28vw, 392px); }
   }
 
   .fbs-home-hero[data-announcement] {
@@ -627,6 +626,25 @@
 .font-norwester {
   font-family: 'Norwester', 'Oswald', sans-serif;
   letter-spacing: 0.05em;
+}
+
+.fbs-home-hero #hero-auction-card .hero-saudi-plate.compact {
+  width: 100%;
+  max-width: none;
+}
+
+.fbs-home-hero .btn-gold,
+.fbs-seller .btn-gold {
+  background: linear-gradient(112deg, #efdab2, #d9b87f 78%);
+  border-color: #e4c897;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%);
+  transition: filter var(--motion-fast) var(--ease-standard), scale var(--motion-press);
+}
+
+.fbs-home-hero .btn-gold:hover,
+.fbs-seller .btn-gold:hover {
+  filter: brightness(1.055);
+  transform: none;
 }
 
 /* On compact layouts the browse link is part of the hero card. */
