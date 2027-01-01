@@ -5,8 +5,20 @@ vi.mock('next/dynamic', () => ({ default: () => () => null }));
 import { renderToStaticMarkup } from 'react-dom/server';
 import { fallbackPlates } from '@/modules/marketplace/mock-data';
 import Home from '@/app/page';
+import { HomeLiveAuctions } from '@/components/home/home-live-auctions';
 
 describe('home inventory', () => {
+  it('shows a separate sharing action without a city label in a direct-sale home card', () => {
+    const plate = { ...fallbackPlates.find(p => !p.auction)!, city: 'مدينة اختبار لا تعرض' };
+    const html = renderToStaticMarkup(HomeLiveAuctions({ liveAuctions: [plate] })!);
+    expect(html).not.toContain(plate.city);
+    expect(html).toContain('مشاركة رابط اللوحة');
+    expect(html).toContain('data-fbs-home-plate');
+    expect(html).toContain(`href="/plates/${plate.slug}"`);
+    const productLink = html.match(new RegExp('<a[^>]*href="/plates/' + plate.slug + '"[^>]*>.*?</a>'));
+    expect(productLink?.[0]).not.toContain('<button');
+  });
+
   it('uses direct-sale listings for the store section and live auctions for the hero', async () => {
     market.mockImplementation(async ({ auctionStatus }: { auctionStatus: string }) => ({
       plates: auctionStatus === 'LIVE' ? [

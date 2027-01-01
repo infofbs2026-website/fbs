@@ -1240,7 +1240,7 @@ footer li a, footer a[href^="https://wa.me"] { min-block-size: 2.75rem; }
 /* Editorial entrance: retain readable first paint, then let the title settle. */
 @media (prefers-reduced-motion: no-preference) {
   .fbs-hero-title {
-    animation: fbs-title-arrive 820ms var(--ease-enter) both;
+    animation: fbs-title-arrive 900ms var(--ease-enter) both;
   }
 }
 @keyframes fbs-title-arrive {
@@ -1249,4 +1249,33 @@ footer li a, footer a[href^="https://wa.me"] { min-block-size: 2.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .fbs-hero-title, .fbs-intro-part { opacity: 1 !important; translate: 0 0 !important; scale: 1 !important; }
+}
+
+/* Home card: separate share target, never nest a button in the product link. */
+.fbs-home-share {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  color: var(--color-bronze, #795822);
+}
+/* Public editorial type moves as intact Arabic text blocks, once per route. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-fbs-editorial-motion="entered"] {
+    animation: fbs-editorial-type 820ms cubic-bezier(.22,.61,.36,1) backwards;
+  }
+  .fbs-content-reveal [data-fbs-editorial-motion="entered"] { animation-name: fbs-editorial-type-layered; }
+  p[data-fbs-editorial-motion="entered"] { animation-delay: 65ms; }
+  footer li[data-fbs-editorial-motion="entered"]:nth-child(2) { animation-delay: 50ms; }
+  footer li[data-fbs-editorial-motion="entered"]:nth-child(3) { animation-delay: 100ms; }
+  [data-fbs-editorial-motion="entered"]:focus-within { animation: none; }
+}
+@keyframes fbs-editorial-type {
+  from { opacity: .80; translate: 0 16px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes fbs-editorial-type-layered {
+  from { opacity: .9; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-fbs-editorial-motion="entered"] { animation: none !important; }
 }

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { FbsStageWatermark, PlateVisualizer } from '@/components/ui';
 import { SarSymbol } from '@/components/sar-symbol';
+import { SharePlateButton } from '@/components/share-plate-button';
 import type { MarketplacePlate } from '@/modules/marketplace/types';
 import { liveHeroQueue } from '@/components/hero-auctions';
 
@@ -90,8 +91,8 @@ const EndingSoonCard = memo(function EndingSoonCard({
       className="w-[var(--rail-width)] shrink-0 rounded-xl border border-line bg-white p-3 transition-colors hover:border-bronze"
     >
       <div className="flex flex-wrap items-center justify-between gap-1 text-sm text-ink-soft">
-        <span>{plate.city}</span>
         <span>{auction.bidCount.toLocaleString('en-US')} مزايدة</span>
+        <SharePlateButton slug={plate.slug} plateLabel={`${plate.lettersAr.join(' ')} ${plate.numbers}`} size="md" tabIndex={duplicate ? -1 : 0} className="fbs-home-share" />
       </div>
       <div className="fbs-plate-stage">
         <FbsStageWatermark />

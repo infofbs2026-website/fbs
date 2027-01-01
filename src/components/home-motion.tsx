@@ -69,8 +69,8 @@ export function ScrollReveal({
   className = '',
   delay = 0,
   direction = 'up',
-  distance = 20,
-  initialOpacity = .84
+  distance = 22,
+  initialOpacity = .80
 }: ScrollRevealProps) {
   const { ref, inView } = useInView({ threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
 
@@ -93,7 +93,7 @@ export function ScrollReveal({
   return (
     <div
       ref={ref}
-      className={`fbs-content-reveal transition-[transform,opacity] duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${className}`}
+      className={`fbs-content-reveal transition-[transform,opacity] duration-[780ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] ${className}`}
       style={{
         opacity: inView ? 1 : initialOpacity,
         transform: getTransform(),
@@ -127,7 +127,7 @@ export function StaggerGrid({
         if (!React.isValidElement(child)) return child;
         return (
           <div
-            className={`fbs-content-reveal transition-[transform,opacity] duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${itemClassName}`}
+            className={`fbs-content-reveal transition-[transform,opacity] duration-[780ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] ${itemClassName}`}
             style={{
               opacity: inView ? 1 : .80,
               transform: inView ? 'translate3d(0, 0, 0)' : 'translate3d(0, 18px, 0)',

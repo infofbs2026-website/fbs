@@ -9,13 +9,15 @@ interface SharePlateButtonProps {
   plateLabel?: string;
   size?: 'sm' | 'md';
   className?: string;
+  tabIndex?: number;
 }
 
 export function SharePlateButton({
   slug,
   plateLabel,
   size = 'sm',
-  className = ''
+  className = '',
+  tabIndex
 }: SharePlateButtonProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -36,6 +38,17 @@ export function SharePlateButton({
       ? `لوحة مميزة (${plateLabel}) — فارس بن سعود`
       : 'لوحة مميزة — فارس بن سعود';
 
+    // Native sharing must run during the original tap; don't await clipboard
+    // before opening the sheet. Desktop or unavailable share falls back to copy.
+    if (typeof navigator.share === 'function' && window.matchMedia?.('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ title: shareTitle, url: shareUrl });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+      }
+    }
+
     let didCopy = false;
     if (navigator.clipboard?.writeText) {
       try {
@@ -55,9 +68,8 @@ export function SharePlateButton({
         ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        document.execCommand('copy');
+        didCopy = document.execCommand('copy');
         document.body.removeChild(ta);
-        didCopy = true;
       } catch {
         // Ignore clipboard errors
       }
@@ -71,19 +83,6 @@ export function SharePlateButton({
       }, 2200);
     }
 
-    if (
-      typeof navigator.share === 'function' &&
-      window.matchMedia?.('(pointer: coarse)').matches
-    ) {
-      try {
-        await navigator.share({
-          title: shareTitle,
-          url: shareUrl
-        });
-      } catch {
-        // User dismissed native share sheet — link is already copied
-      }
-    }
   };
 
   const dims = size === 'md' ? 'h-9 w-9 rounded-xl' : 'h-7 w-7 rounded-lg';
@@ -93,6 +92,7 @@ export function SharePlateButton({
     <>
       <button
         type="button"
+        tabIndex={tabIndex}
         onClick={handleShare}
         aria-label={copied ? 'تم نسخ رابط اللوحة' : 'مشاركة رابط اللوحة'}
         title={copied ? 'تم نسخ رابط اللوحة' : 'مشاركة اللوحة عبر الرابط'}

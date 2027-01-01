@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useDrawerFocus } from './use-drawer-focus';
+import { PublicTextMotion } from './public-text-motion';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -719,6 +720,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
 
   return (
     <footer className="relative overflow-hidden border-t border-[#D9BB81]/25 bg-[#081324] text-white">
+      <PublicTextMotion pathname={pathname} />
       {/* Top Specular Edge Line */}
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D9BB81]/50 to-transparent pointer-events-none" />
 
@@ -841,22 +843,18 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 transition-all duration-200 hover:border-gold/50 hover:bg-gold/10"
+              className="group inline-flex min-h-11 max-w-full items-center gap-2 py-1 transition-colors duration-200 hover:text-gold-light" data-fbs-contact="hotline"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold/15 text-gold shrink-0">
-                <Phone size={11} />
-              </span>
-              <span className="text-xs font-normal text-slate-400">الخط الساخن:</span>
+              <Phone size={16} className="shrink-0 text-gold" aria-hidden="true" />
+              <span className="text-sm font-normal text-slate-300">الخط الساخن:</span>
               <span className="font-norwester text-sm font-semibold tracking-wider text-white group-hover:text-gold transition-colors" dir="ltr">
                 {settings.phoneDisplay || DEFAULT_SITE_SETTINGS.phoneDisplay}
               </span>
             </a>
 
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-slate-300">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold/15 text-gold shrink-0">
-                <MapPin size={11} />
-              </span>
-              <span className="text-xs font-normal text-slate-400">المقر الرئيسي:</span>
+            <div className="inline-flex max-w-full items-center gap-2 py-1 text-slate-300" data-fbs-contact="address">
+              <MapPin size={16} className="shrink-0 text-gold" aria-hidden="true" />
+              <span className="shrink-0 text-sm font-normal text-slate-300">المقر الرئيسي:</span>
               <span className="text-sm font-medium text-white">{settings.addressAr || DEFAULT_SITE_SETTINGS.addressAr}</span>
             </div>
           </div>

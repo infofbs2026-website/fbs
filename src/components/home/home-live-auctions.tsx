@@ -5,6 +5,7 @@ import { FbsStageWatermark, PlateVisualizer } from '@/components/ui';
 import { SarSymbol } from '@/components/sar-symbol';
 import type { MarketplacePlate } from '@/modules/marketplace/types';
 import { ScrollReveal } from '@/components/home-motion';
+import { SharePlateButton } from '@/components/share-plate-button';
 
 function StorePreview({ plate }: { plate: MarketplacePlate }) {
   const price = plate.priceHalalas ?? plate.auction?.currentPriceHalalas;
@@ -12,11 +13,13 @@ function StorePreview({ plate }: { plate: MarketplacePlate }) {
   const type = { transport: 'نقل خاص', small: 'صغيرة', private: 'خصوصي' }[normalizePlateType(plate.type)];
 
   return (
-    <Link href={`/plates/${plate.slug}`} className="group block h-full rounded-xl border border-line bg-white p-3 transition-colors hover:border-bronze sm:p-4">
-      <span className="sr-only">لوحة {plate.lettersAr.join(' ')} {plate.numbers}</span>
+    <article className="group relative h-full rounded-xl border border-line bg-white p-3 transition-colors hover:border-bronze sm:p-4" data-fbs-home-plate>
+      <Link href={`/plates/${plate.slug}`} className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bronze">
+        <span className="sr-only">لوحة {plate.lettersAr.join(' ')} {plate.numbers}</span>
+      </Link>
       <div className="flex flex-wrap items-center justify-between gap-1 text-sm text-ink-soft">
         <span>{type}</span>
-        {plate.city && <span>{plate.city}</span>}
+        <SharePlateButton slug={plate.slug} plateLabel={`${plate.lettersAr.join(' ')} ${plate.numbers}`} size="md" className="fbs-home-share relative z-20" />
       </div>
       <div className="fbs-plate-stage">
         <FbsStageWatermark />
@@ -41,7 +44,7 @@ function StorePreview({ plate }: { plate: MarketplacePlate }) {
         </div>
         <ArrowLeft size={18} className="mb-1 text-bronze motion-safe:transition-transform motion-safe:group-hover:-translate-x-1" />
       </div>
-    </Link>
+    </article>
   );
 }
 
