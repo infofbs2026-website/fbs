@@ -1,0 +1,62 @@
+.hero {
+  background-color: #050b16;
+  background-image: linear-gradient(180deg, #040914 0%, #10223b 58%, #050c1a 100%);
+  background-size: auto;
+  background-repeat: no-repeat;
+}
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem;
+}
+.titleRow h1 { min-width: 0; }
+.actions { display: flex; flex: none; align-items: center; gap: .25rem; }
+.action {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: #e8c98d;
+  border-radius: 10px;
+  transition: color 180ms ease, background-color 180ms ease, scale 180ms ease;
+}
+.action[data-active="true"] { color: #f5dfad; }
+.action:focus-visible { outline: 2px solid #e8c98d; outline-offset: 2px; }
+.action:active { scale: .95; }
+@media (hover: hover) { .action:hover { background: #ffffff0d; color: white; } }
+.count {
+  position: absolute;
+  inset-block-start: 1px;
+  inset-inline-end: 0;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 3px;
+  border-radius: 20px;
+  background: #26354a;
+  color: #f4eee3;
+  display: grid;
+  place-items: center;
+  font: 700 12px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.action[data-active="true"] .count { color: #0c1728; background: #d9bb81; }
+@media (max-width: 639px) {
+  .titleRow { gap: .25rem; }
+  .titleRow[data-store="true"] h1 { font-size: 40px; line-height: 1.2; text-wrap: balance; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero [data-catalog-intro], .selectorIntro {
+    animation: catalogEnter 740ms cubic-bezier(.22,.72,.22,1) backwards;
+  }
+  .hero [data-catalog-intro="title"] { animation-delay: 65ms; }
+  .hero [data-catalog-intro="description"] { animation-delay: 120ms; }
+  .hero [data-catalog-intro="tabs"] { animation-delay: 185ms; }
+  .selectorIntro { animation-delay: 230ms; }
+  .hero [data-catalog-intro]:focus-within { animation: none; }
+}
+@keyframes catalogEnter {
+  from { opacity: .76; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
+}

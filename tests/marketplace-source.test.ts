@@ -108,3 +108,33 @@ describe('plate type checkbox filter', () => {
     expect(result.available).toBe(true);
   });
 });
+
+describe('saved direct-sale listings', () => {
+  it('looks up the specified IDs independently of catalog pagination and excludes unapproved listings', async () => {
+    const filters: unknown[][] = [];
+    const direct = {
+      in: (field: string, values: string[]) => { filters.push([field, values]); return direct; },
+      eq: (field: string, value: string) => { filters.push([field, value]); return direct; },
+      limit: async () => ({ data: [{ id: 'saved-2' }], error: null }),
+    };
+    const publicRows = {
+      in: (field: string, values: string[]) => { filters.push([field, values]); return publicRows; },
+      order: () => publicRows,
+      range: async () => ({ data: [{ id: 'saved-2', slug: 'saved-2' }], error: null, count: 1 }),
+    };
+    mocks.admin.mockReturnValue({ from(table: string) {
+      if (table === 'plates') return { select: () => direct };
+      if (table === 'public_plates') return { select: () => publicRows };
+      return { select: () => ({ in: () => ({ order: async () => ({ data: [], error: null }) }) }) };
+    } });
+    const result = await getMarketplace({ auctionStatus: 'DIRECT', pageSize: 48 }, ['saved-2', 'stale']);
+    expect(result.plates.map(plate => plate.id)).toEqual(['saved-2']);
+    expect(filters).toEqual([
+      ['sale_mode', ['FIXED_PRICE', 'AUCTION_WITH_BUY_NOW']],
+      ['listing_status', 'PUBLISHED'],
+      ['verification_status', 'APPROVED'],
+      ['id', ['saved-2', 'stale']],
+      ['id', ['saved-2']],
+    ]);
+  });
+});

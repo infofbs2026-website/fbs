@@ -6,6 +6,7 @@ import { FloatingSiteActions } from './floating-site-actions';
 import { CatalogStage } from './catalog-views';
 import { StoreHeaderActions } from './store-header-actions';
 import styles from './catalog-type-selector.module.css';
+import hero from './catalog-hero.module.css';
 import { CatalogTypeOptions } from './catalog-type-options';
 import { plateTypeOptions, selectedPlateTypes } from '@/modules/marketplace/type-filter';
 import { getMarketplace, getReferenceData } from '@/modules/marketplace/service';
@@ -230,14 +231,14 @@ export async function Catalog({
       {/* ============================================================== */}
       {/* 1. LUXURY PAGE HEADER HERO BANNER (HIGH-CONTRAST ROYAL NAVY)   */}
       {/* ============================================================== */}
-      <section className={`hero-luxury-ambient relative overflow-hidden border-b border-[#D9BB81]/30 pb-18 sm:pb-22 lg:pb-24 text-white ${
+      <section data-catalog-hero className={`${hero.hero} relative overflow-hidden border-b border-[#D9BB81]/30 pb-18 sm:pb-22 lg:pb-24 text-white ${
         settings.announcementEnabled && settings.announcementText.trim() ? 'pt-32 sm:pt-36' : 'pt-20 sm:pt-24 lg:pt-26'
       }`}>
         <FloatingSiteActions placement="catalog" whatsappNumber={settings.whatsappNumber} />
         <div className="fbs-frame relative z-10">
           {/* Concise High-Contrast Breadcrumb Trail */}
           <nav
-            aria-label="مسار التصفح"
+            aria-label="مسار التصفح" data-catalog-intro="breadcrumb"
             className="mb-2 flex min-h-12 flex-wrap items-center gap-2 text-sm font-semibold text-slate-300 max-lg:pe-12"
           >
             <Link href="/" className="inline-flex min-h-11 items-center hover:text-[#F5E3BE] transition-colors">
@@ -248,15 +249,18 @@ export async function Catalog({
           </nav>
 
           {/* Editorial Title & Subtitle with Clean Vertical Rhythm */}
-          <div className="max-w-2xl">
-            <h1 className="pf-type-h1 font-bold text-white">{title}</h1>
-            <p className="pf-type-body mt-3 max-w-3xl text-slate-200">
+          <div>
+            <div className={hero.titleRow} data-store={isStoreMode} data-catalog-intro="title">
+              <h1 className="pf-type-h1 font-bold text-white">{title}</h1>
+              {isStoreMode && <StoreHeaderActions />}
+            </div>
+            <p data-catalog-intro="description" className="pf-type-body mt-3 max-w-3xl text-slate-200">
               {subtitle}
             </p>
           </div>
 
           {/* Unified Hero Command Bar: Category Tabs + Store Wishlist/Cart Pod */}
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div data-catalog-intro="tabs" className="mt-6 flex flex-wrap items-center justify-between gap-3">
             {/* Category Segmented Capsule */}
             <div className="relative w-full lg:w-auto lg:min-w-[400px] max-w-xl overflow-hidden rounded-xl border border-white/15 bg-[#0d1c30] p-1">
               <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#D9BB81]/65 to-transparent" />
@@ -294,8 +298,6 @@ export async function Catalog({
               </div>
             </div>
 
-            {/* Store Wishlist & Cart Action Pod (Balanced 2-Column on Mobile, Left-Aligned on Desktop) */}
-            {isStoreMode && <StoreHeaderActions />}
           </div>
         </div>
       </section>
@@ -307,7 +309,7 @@ export async function Catalog({
 
         {/* 2. AUTHENTIC SAUDI PLATE TYPE VISUAL SELECTOR (نوع اللوحة)      */}
         <section aria-label="نوع اللوحة المعتمدة" className={`fbs-frame relative z-30 -mt-10 sm:-mt-12 lg:-mt-14 mb-6 sm:mb-8 ${styles.selector}`}>
-        <div className="relative overflow-hidden rounded-xl border border-white/15 bg-[#0e1c2e] px-3.5 sm:px-5 py-2.5 sm:py-3 shadow-[0_8px_18px_-12px_rgba(4,9,20,0.4)]">
+        <div className={`${hero.selectorIntro} relative overflow-hidden rounded-xl border border-white/15 bg-[#0e1c2e] px-3.5 sm:px-5 py-2.5 sm:py-3 shadow-[0_8px_18px_-12px_rgba(4,9,20,0.4)]`}>
           {/* Top Luxury Gold Accent Line */}
           <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#d9b87f]/80 to-transparent pointer-events-none" />
 
@@ -469,7 +471,7 @@ export function CatalogSkeleton() {
   return (
     <>
       {/* 1. Luxury Hero Skeleton with Shimmer */}
-      <section className="hero-luxury-ambient relative overflow-hidden border-b border-[#D9BB81]/30 pt-20 sm:pt-24 lg:pt-26 pb-18 sm:pb-22 lg:pb-24 text-white">
+      <section className={`${hero.hero} relative overflow-hidden border-b border-[#D9BB81]/30 pt-20 sm:pt-24 lg:pt-26 pb-18 sm:pb-22 lg:pb-24 text-white`}>
         <div className="fbs-frame relative z-10 space-y-4">
           <div className="h-4 w-36 rounded-md skeleton-shimmer-dark" />
           <div className="h-10 w-full max-w-[380px] rounded-xl skeleton-shimmer-dark" />

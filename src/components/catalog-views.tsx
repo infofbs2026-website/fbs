@@ -38,6 +38,9 @@ import { CatalogFilters } from '@/components/catalog-filters';
 import { SharePlateButton } from '@/components/share-plate-button';
 import { SarSymbol, formatEnglishAmount } from '@/components/sar-symbol';
 import ledger from './plate-ledger.module.css';
+import drawer from './store-drawer.module.css';
+import { publishStoreCounts } from './store-saved-counts';
+import { parseSavedIds, savedPlates, isSavedPlateId, STORE_CART_KEY, STORE_WISHLIST_KEY, STORE_UPDATE_EVENT } from '@/modules/marketplace/saved-store';
 
 export type ViewMode = 'grid' | 'wide' | 'table';
 
@@ -570,24 +573,29 @@ export function CatalogStage({
   const [drawerTab, setDrawerTab] = useState<'cart' | 'wishlist' | null>(null);
   const [checkoutDone, setCheckoutDone] = useState(false);
   const requestedDrawer = searchParams.get('drawer');
+  const [savedReady, setSavedReady] = useState(false);
+  const [lookup, setLookup] = useState<{ key: string; rows: MarketplacePlate[]; failed: boolean }>({ key: '', rows: [], failed: false });
+  const [lookupRetry, setLookupRetry] = useState(0);
 
   useEffect(() => {
     if (!isStore) return;
     const readSavedItems = () => {
       try {
-        const wishlist = JSON.parse(localStorage.getItem('fbs_store_wishlist') || '[]');
-        const cart = JSON.parse(localStorage.getItem('fbs_store_cart') || '[]');
-        if (Array.isArray(wishlist)) setWishlistIds(wishlist);
-        if (Array.isArray(cart)) setCartIds(cart);
+        setWishlistIds(parseSavedIds(localStorage.getItem(STORE_WISHLIST_KEY)));
+        setCartIds(parseSavedIds(localStorage.getItem(STORE_CART_KEY)));
       } catch {
         // Keep browsing available when browser storage is inaccessible.
+      } finally {
+        setSavedReady(true);
       }
     };
     const frame = requestAnimationFrame(readSavedItems);
     window.addEventListener('storage', readSavedItems);
+    window.addEventListener(STORE_UPDATE_EVENT, readSavedItems);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('storage', readSavedItems);
+      window.removeEventListener(STORE_UPDATE_EVENT, readSavedItems);
     };
   }, [isStore]);
 
@@ -606,6 +614,7 @@ export function CatalogStage({
   }, [currentPath, isStore, requestedDrawer, router, searchParams]);
 
   useEffect(() => {
+    if (!isStore) return;
     const onOpenDrawer = (e: Event) => {
       const ce = e as CustomEvent<'cart' | 'wishlist'>;
       if (ce.detail === 'cart' || ce.detail === 'wishlist') {
@@ -615,7 +624,7 @@ export function CatalogStage({
     };
     window.addEventListener('fbs_open_store_drawer', onOpenDrawer);
     return () => window.removeEventListener('fbs_open_store_drawer', onOpenDrawer);
-  }, []);
+  }, [isStore]);
 
   const toggleWishlist = (plate: MarketplacePlate) => {
     const next = wishlistIds.includes(plate.id)
@@ -651,15 +660,62 @@ export function CatalogStage({
     setDrawerTab('cart');
   };
 
-  const cartPlates = useMemo(
-    () => plates.filter((p) => cartIds.includes(p.id)),
-    [plates, cartIds]
-  );
+  // A catalog page is only a filtered, paginated slice. Resolve saved IDs
+  // outside it against the published direct-sale inventory, not local counts.
+  const missingIds = useMemo(() => {
+    const visible = new Set(plates.map(plate => plate.id));
+    return [...new Set([...cartIds, ...wishlistIds])].filter(id => !visible.has(id) && isSavedPlateId(id)).sort();
+  }, [plates, cartIds, wishlistIds]);
+  const lookupKey = missingIds.join(',');
+  useEffect(() => {
+    if (!isStore || !lookupKey) return;
+    const controller = new AbortController();
+    const ids = lookupKey.split(',');
+    async function resolve() {
+      try {
+        const rows: MarketplacePlate[] = [];
+        for (let i = 0; i < ids.length; i += 48) {
+          const params = new URLSearchParams({ ids: ids.slice(i, i + 48).join(',') });
+          const response = await fetch(`/api/v1/store/saved?${params}`, { signal: controller.signal, cache: 'no-store' });
+          if (!response.ok) throw new Error('Saved listings unavailable');
+          const body = await response.json();
+          if (!Array.isArray(body.data?.plates)) throw new Error('Invalid listing result');
+          rows.push(...body.data.plates);
+        }
+        if (!controller.signal.aborted) setLookup({ key: lookupKey, rows, failed: false });
+      } catch {
+        if (!controller.signal.aborted) setLookup({ key: lookupKey, rows: [], failed: true });
+      }
+    }
+    void resolve();
+    return () => controller.abort();
+  }, [isStore, lookupKey, lookupRetry]);
+  const savedPending = !savedReady || (!!lookupKey && lookup.key !== lookupKey);
+  const savedFailed = !!lookupKey && lookup.key === lookupKey && lookup.failed;
+  const resolvedRows = useMemo(() => [...(lookup.key === lookupKey ? lookup.rows : []), ...plates], [lookup, lookupKey, plates]);
+  const cartPlates = useMemo(() => savedPlates(cartIds, resolvedRows), [cartIds, resolvedRows]);
+  const wishlistPlates = useMemo(() => savedPlates(wishlistIds, resolvedRows), [wishlistIds, resolvedRows]);
+  useEffect(() => {
+    if (!isStore) return;
+    publishStoreCounts({ cart: cartPlates.length, wishlist: wishlistPlates.length, pending: savedPending || savedFailed });
+  }, [isStore, cartPlates.length, wishlistPlates.length, savedPending, savedFailed]);
+  useEffect(() => {
+    if (!isStore) return;
+    return () => publishStoreCounts({ cart: 0, wishlist: 0, pending: true });
+  }, [isStore]);
 
-  const wishlistPlates = useMemo(
-    () => plates.filter((p) => wishlistIds.includes(p.id)),
-    [plates, wishlistIds]
-  );
+  const activeSavedIds = drawerTab === 'cart' ? cartIds : wishlistIds;
+  const activeSavedPlates = drawerTab === 'cart' ? cartPlates : wishlistPlates;
+  const unavailableIds = savedPending || savedFailed ? [] : activeSavedIds.filter(id => !activeSavedPlates.some(plate => plate.id === id));
+  function removeUnavailable() {
+    const next = activeSavedIds.filter(id => !unavailableIds.includes(id));
+    if (drawerTab === 'cart') setCartIds(next);
+    else setWishlistIds(next);
+    try {
+      localStorage.setItem(drawerTab === 'cart' ? STORE_CART_KEY : STORE_WISHLIST_KEY, JSON.stringify(next));
+      window.dispatchEvent(new Event(STORE_UPDATE_EVENT));
+    } catch {}
+  }
 
   const cartTotalHalalas = useMemo(() => {
     let sum = 0;
@@ -1023,31 +1079,31 @@ export function CatalogStage({
           >
             {/* Backdrop Overlay */}
             <div
-              className="fixed inset-0 bg-[#040811]/65 backdrop-blur-xs transition-opacity"
+              className={drawer.backdrop}
               onClick={() => setDrawerTab(null)}
               aria-hidden="true"
             />
 
             {/* Right-Side Drawer Panel */}
             <div
-              className="fixed inset-y-0 right-0 z-[121] flex h-full w-full max-w-md flex-col justify-between bg-white shadow-2xl border-l border-[#E7E5DF]"
+              className={drawer.panel}
               dir="rtl"
             >
               {/* Drawer Header & Tabs */}
-              <div className="border-b border-[#ECE9E2] p-4 sm:p-5">
+              <div className={drawer.header}>
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2.5">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#9E7B35]/40 bg-[#FAF7F0] text-[#8C6B2D]">
+                    <span className={drawer.headingIcon}>
                       {drawerTab === 'cart' ? <ShoppingCart size={18} /> : <Heart size={18} />}
                     </span>
                     <div>
-                      <h3 className="pf-type-h3 font-black text-[#14243C]">
+                      <h3 className="pf-type-h3 font-bold text-[#14243C]">
                         {drawerTab === 'cart' ? 'سلة الشراء المباشر' : 'قائمة اللوحات المفضلة'}
                       </h3>
                       <p className="pf-type-micro text-[#64748B] font-medium">
                         {drawerTab === 'cart'
-                          ? 'شراء فوري بالسعر المطلوب مع ضمان نقل الملكية'
-                          : 'اللوحات المحفوظة للمقارنة والشراء السريع'}
+                          ? 'راجع اللوحات المختارة قبل الشراء'
+                          : 'لوحاتك المحفوظة للرجوع إليها'}
                       </p>
                     </div>
                   </div>
@@ -1062,21 +1118,17 @@ export function CatalogStage({
                 </div>
 
                 {/* Drawer Mode Switcher */}
-                <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#FAF9F6] p-1 border border-[#E5E2D9]">
+                <div className={drawer.tabs}>
                   <button
                     type="button"
                     onClick={() => {
                       setCheckoutDone(false);
                       setDrawerTab('cart');
                     }}
-                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 pf-type-micro font-bold transition-all ${
-                      drawerTab === 'cart'
-                        ? 'bg-[#14243C] text-[#D9BB81] shadow-2xs'
-                        : 'text-[#526071] hover:text-[#14243C]'
-                    }`}
+                    className={drawer.tab} aria-pressed={drawerTab === 'cart'}
                   >
                     <ShoppingCart size={13} />
-                    <span>سلة الشراء ({cartPlates.length})</span>
+                    <span>سلة الشراء ({savedPending || savedFailed ? "–" : cartPlates.length})</span>
                   </button>
                   <button
                     type="button"
@@ -1084,34 +1136,44 @@ export function CatalogStage({
                       setCheckoutDone(false);
                       setDrawerTab('wishlist');
                     }}
-                    className={`flex items-center justify-center gap-1.5 rounded-lg py-2 pf-type-micro font-bold transition-all ${
-                      drawerTab === 'wishlist'
-                        ? 'bg-[#14243C] text-[#D9BB81] shadow-2xs'
-                        : 'text-[#526071] hover:text-[#14243C]'
-                    }`}
+                    className={drawer.tab} aria-pressed={drawerTab === 'wishlist'}
                   >
                     <Heart size={13} />
-                    <span>المفضلة ({wishlistPlates.length})</span>
+                    <span>المفضلة ({savedPending || savedFailed ? "–" : wishlistPlates.length})</span>
                   </button>
                 </div>
               </div>
 
               {/* Drawer Body */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 custom-scrollbar">
+              <div className={drawer.body} aria-busy={savedPending}>
+                {savedPending || savedFailed ? (
+                  <div className={drawer.notice} role="status">
+                    {savedFailed ? (
+                      <><p>تعذّر تحديث بعض اللوحات المحفوظة.</p><button className={drawer.retry} type="button" onClick={() => { setLookup({ key: '', rows: [], failed: false }); setLookupRetry(value => value + 1); }}>إعادة المحاولة</button></>
+                    ) : <p>جاري تحديث اللوحات المحفوظة…</p>}
+                  </div>
+                ) : null}
+                {unavailableIds.length > 0 && (
+                  <div className={drawer.notice}>
+                    <p>بعض اللوحات المحفوظة لم تعد متاحة في المتجر.</p>
+                    <button type="button" className={drawer.retry} onClick={removeUnavailable}>إزالة غير المتاح ({unavailableIds.length})</button>
+                  </div>
+                )}
                 {checkoutDone && drawerTab === 'cart' ? (
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-6 text-center space-y-3 my-6">
                     <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm">
                       <CheckCircle2 size={28} />
                     </span>
-                    <h4 className="pf-type-h3 font-black text-[#14243C]">
-                      تم تسجيل طلب الشراء المباشر بنجاح!
+                    <h4 className="pf-type-h3 font-bold text-[#14243C]">
+                      اللوحات المختارة جاهزة للمراجعة
                     </h4>
                     <p className="pf-type-micro text-[#526071] leading-relaxed font-medium">
-                      تم حجز اللوحات المختارة في سلة الشراء الخاصة بك. يمكنك الآن إتمام إجراءات التعاقد ونقل الملكية عبر صفحة اللوحة أو مع مستشار المبيعات المعتمد.
+                      راجع تفاصيل اللوحة واتبع إجراءات التعاقد. لم يتم تسجيل طلب شراء أو حجز اللوحات بعد.
                     </p>
                   </div>
-                ) : (drawerTab === 'cart' ? cartPlates : wishlistPlates).length === 0 ? (
-                  <div className="py-16 text-center space-y-2">
+                ) : activeSavedPlates.length === 0 ? (!savedPending && !savedFailed && (
+                  <div className={drawer.empty}>
+                    <span className={drawer.emptyIcon}>{drawerTab === 'cart' ? <ShoppingBag size={30} strokeWidth={1.4} /> : <Heart size={30} strokeWidth={1.4} />}</span>
                     <p className="pf-type-body font-bold text-[#14243C]">
                       {drawerTab === 'cart'
                         ? 'سلة الشراء فارغة حالياً'
@@ -1122,19 +1184,20 @@ export function CatalogStage({
                         ? 'اضغط على أيقونة السلة أو زر «شراء» على أي لوحة لإضافتها.'
                         : 'اضغط على أيقونة القلب أعلى أي لوحة لحفظها في المفضلة.'}
                     </p>
+                    <button type="button" className={drawer.browse} onClick={() => setDrawerTab(null)}>تصفح اللوحات <ArrowLeft size={16} /></button>
                   </div>
-                ) : (
-                  (drawerTab === 'cart' ? cartPlates : wishlistPlates).map((item) => {
+                )) : (
+                  activeSavedPlates.map((item) => {
                     const itemPrice = item.priceHalalas ?? item.auction?.currentPriceHalalas ?? '0';
                     return (
                       <div
                         key={item.id}
-                        className="rounded-2xl border border-[#E7E5DF] bg-[#FAF9F6] p-3"
+                        className={drawer.item}
                       >
                         <Link
                           href={`/plates/${item.slug}`}
                           onClick={() => setDrawerTab(null)}
-                          className="flex w-full items-center justify-center rounded-xl border border-[#E5E2D9] bg-gradient-to-b from-white via-[#F8FAFD] to-[#EDF1F7] px-2.5 py-3"
+                          className={drawer.plate}
                           aria-label={`عرض تفاصيل اللوحة ${item.lettersAr.join(' ')} ${item.numbers}`}
                         >
                           <div className="w-full max-w-[360px]">
@@ -1147,9 +1210,9 @@ export function CatalogStage({
                           </div>
                         </Link>
 
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                        <div className={drawer.itemDetails}>
                           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                            <span className="whitespace-nowrap rounded-md border border-[#E5E2D9] bg-white px-2 py-0.5 pf-type-micro font-bold text-[#14243C]">
+                            <span className={drawer.type}>
                               {item.type || 'خصوصي'}
                             </span>
                             <div className="flex items-baseline gap-1 text-[#14243C]" dir="rtl">
@@ -1168,7 +1231,7 @@ export function CatalogStage({
                               <button
                                 type="button"
                                 onClick={() => toggleCart(item)}
-                                className="min-h-11 rounded-lg bg-[#14243C] px-3 pf-type-micro font-bold text-white hover:bg-[#08162B]"
+                                className={drawer.add}
                                 aria-label={`إضافة إلى السلة: ${item.lettersAr.join(' ')} ${item.numbers}`}
                                 title="إضافة إلى السلة"
                               >
@@ -1195,8 +1258,8 @@ export function CatalogStage({
               </div>
 
               {/* Drawer Footer */}
-              {drawerTab === 'cart' && cartPlates.length > 0 && (
-                <div className="border-t border-[#ECE9E2] bg-[#FAF9F6] p-4 sm:p-5 space-y-3">
+              {drawerTab === 'cart' && cartPlates.length > 0 && !savedPending && !savedFailed && (
+                <div className={drawer.footer}>
                   <div className="flex items-center justify-between">
                     <span className="pf-type-caption font-bold text-[#526071]">
                       إجمالي السعر المطلوب ({cartPlates.length} لوحة):
@@ -1214,7 +1277,7 @@ export function CatalogStage({
 
                   <div className="flex items-center gap-1.5 pf-type-micro text-[#64748B] font-medium">
                     <Lock size={12} className="text-[#9E7B35] shrink-0" />
-                    <span>حماية كاملة عبر حساب الضمان المعتمد ونقل ملكية عبر أبشر</span>
+                    <span>راجع تفاصيل التعاقد ونقل الملكية قبل إتمام الشراء</span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -1224,7 +1287,7 @@ export function CatalogStage({
                       className="w-full rounded-xl bg-[#14243C] hover:bg-[#08162B] py-3 px-4 pf-type-micro font-bold text-white shadow-sm flex items-center justify-center gap-1.5 transition-all"
                     >
                       <ShoppingBag size={14} className="text-[#D9BB81]" />
-                      <span>إتمام الشراء المباشر</span>
+                      <span>مراجعة الشراء</span>
                     </button>
                     <Link
                       href={`/plates/${cartPlates[0].slug}`}

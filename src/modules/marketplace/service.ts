@@ -25,7 +25,7 @@ export function mapPlate(row: Row, auction: MarketplaceAuction | null = null): M
   };
 }
 
-export async function getMarketplace(input: MarketplaceQuery = {}): Promise<MarketplaceResult> {
+export async function getMarketplace(input: MarketplaceQuery = {}, savedIds?: string[]): Promise<MarketplaceResult> {
   const page = Math.max(1, Math.min(1000, Math.floor(Number(input.page) || 1)));
   const pageSize = Math.max(1, Math.min(48, Math.floor(Number(input.pageSize) || 8)));
   const db = createAdminClient();
@@ -35,7 +35,12 @@ export async function getMarketplace(input: MarketplaceQuery = {}): Promise<Mark
   try {
     let query = db.from('public_plates').select('*', { count: 'exact' });
     if (input.auctionStatus === 'DIRECT') {
-      const direct = await db.from('plates').select('id').in('sale_mode', ['FIXED_PRICE', 'AUCTION_WITH_BUY_NOW']).eq('listing_status', 'PUBLISHED').eq('verification_status', 'APPROVED').limit(1000);
+      let directQuery = db.from('plates').select('id').in('sale_mode', ['FIXED_PRICE', 'AUCTION_WITH_BUY_NOW']).eq('listing_status', 'PUBLISHED').eq('verification_status', 'APPROVED');
+      if (savedIds) {
+        if (!savedIds.length) return { configured: true, available: true, source: 'database', plates: [], total: 0, page, pageSize };
+        directQuery = directQuery.in('id', savedIds);
+      }
+      const direct = await directQuery.limit(1000);
       if (direct.error) throw direct.error;
       if (!direct.data?.length) return { configured: true, available: true, source: 'database', plates: [], total: 0, page, pageSize };
       query = query.in('id', direct.data.map(item => item.id));

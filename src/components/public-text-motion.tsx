@@ -11,7 +11,7 @@ export function PublicTextMotion({ pathname }: { pathname: string }) {
     if (reduced.matches) return;
 
     const selector = 'main h1, main h2, main h3, main p, footer h3, footer p, footer li, footer [data-fbs-contact]';
-    const excluded = '#hero-content-column, #hero-auction-card, article, form, table, [role="timer"], [aria-live], [data-pf-audit], [aria-hidden="true"]';
+    const excluded = '#hero-content-column, #hero-auction-card, [data-catalog-hero], article, form, table, [role="timer"], [aria-live], [data-pf-audit], [aria-hidden="true"]';
     const targets = new Set<HTMLElement>();
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
