@@ -7,6 +7,7 @@ import { FbsStageWatermark, PlateVisualizer, statusLabels, EmptyState } from '@/
 import { PlateCarPreview3D } from '@/components/plate-car-preview-3d';
 import { StorePlateActions } from '@/components/store-plate-actions';
 import { SarSymbol, formatEnglishAmount } from '@/components/sar-symbol';
+import detail from '@/components/plate-detail.module.css';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const result = await getPlateBySlug((await params).slug);
@@ -110,11 +111,11 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
               <section className="luxury-card p-5 sm:p-7">
                 <h2 className="text-base font-black text-navy">تفاصيل اللوحة</h2>
                 {p.description ? <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-slate-700">{p.description === 'لوحة ماسية فردية تمثل هوية المنصة الأيقونية بتناسق الحروف الفخمة.' ? 'لوحة سعودية برقم واحد وحروف ف ب س؛ تحمل الأحرف المميزة للمنصة.' : p.description}</p> : null}
-                <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-slate-100 pt-4 text-xs sm:grid-cols-4">
-                  <div><dt className="text-slate-500">الفئة</dt><dd className="mt-1 font-bold text-navy">{p.type || 'خصوصي'}</dd></div>
-                  <div><dt className="text-slate-500">المدينة</dt><dd className="mt-1 font-bold text-navy">{p.city || 'الرياض'}</dd></div>
-                  <div><dt className="text-slate-500">الأرقام</dt><dd className="mt-1 font-bold text-navy">{p.numbers.length} {p.numbers.length === 1 ? 'رقم' : 'أرقام'}</dd></div>
-                  {p.verified ? <div><dt className="text-slate-500">الملكية</dt><dd className="mt-1 font-bold text-emerald-700">مفحوصة</dd></div> : null}
+                <dl className={detail.specs} data-plate-specs>
+                  <div className={detail.spec}><dt>الفئة</dt><dd>{p.type || 'خصوصي'}</dd></div>
+                  <div className={detail.spec}><dt>المدينة</dt><dd>{p.city || 'الرياض'}</dd></div>
+                  <div className={detail.spec}><dt>الأرقام</dt><dd>{p.numbers.length} {p.numbers.length === 1 ? 'رقم' : 'أرقام'}</dd></div>
+                  {p.verified ? <div className={detail.spec}><dt>الملكية</dt><dd data-verified>مفحوصة</dd></div> : null}
                 </dl>
               </section>
 
@@ -152,7 +153,6 @@ export default async function Detail({ params }: { params: Promise<{ slug: strin
                 ) : (
                   <>
                     <StorePlateActions plateId={p.id} />
-                    <p className="mt-4 text-xs leading-6 text-slate-500">بيع مباشر مع إجراءات نقل الملكية عبر أبشر.</p>
                   </>
                 )}
               </section>

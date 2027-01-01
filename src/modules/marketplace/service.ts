@@ -3,6 +3,7 @@ import { createAdminClient } from '@/lib/supabase/server';
 import type { MarketplaceAuction, MarketplacePlate, MarketplaceQuery, MarketplaceResult } from './types';
 import { parsePlateSearch } from './plate-search';
 import { plateTypeOptions, selectedPlateTypes } from './type-filter';
+import { priceBounds, filterPatterns, splitValues } from './catalog-filtering';
 
 type Row = Record<string, unknown>;
 const text = (value: unknown) => typeof value === 'string' ? value : String(value ?? '');
@@ -77,7 +78,14 @@ export async function getMarketplace(input: MarketplaceQuery = {}, savedIds?: st
       else if (patterns.length > 1) query = query.or(patterns.map(pattern => `type.ilike.%${pattern}%`).join(','));
       else query = query.ilike('type', `%${input.type.trim()}%`);
     }
-    if (input.city) query = query.eq('city', input.city);
+    if (input.city) {
+      const cities = splitValues(input.city);
+      if (cities.length === 1) query = query.eq('city', cities[0]);
+      else if (cities.length > 1) query = query.in('city', cities);
+    }
+    const preset = priceBounds(input.priceRange);
+    if (preset?.min != null) query = preset.exclusive ? query.gt('price_minor', preset.min * 100) : query.gte('price_minor', preset.min * 100);
+    if (preset?.max != null) query = preset.exclusive ? query.lt('price_minor', preset.max * 100) : query.lte('price_minor', preset.max * 100);
     if (input.status) query = query.eq('status', input.status);
     if (input.minPrice !== undefined && input.minPrice !== '') {
       const min = Number(input.minPrice);
@@ -90,9 +98,29 @@ export async function getMarketplace(input: MarketplaceQuery = {}, savedIds?: st
     query = input.sort === 'price_asc' ? query.order('price_minor', { ascending: true, nullsFirst: false })
       : input.sort === 'price_desc' ? query.order('price_minor', { ascending: false, nullsFirst: false })
       : query.order('created_at', { ascending: false });
-    const { data, error, count } = await query.range((page - 1) * pageSize, page * pageSize - 1);
-    if (error) throw error;
-    const rows = (data ?? []) as Row[];
+    let rows: Row[];
+    let count: number | null;
+    if (input.lettersPattern || input.numbersPattern) {
+      // Apply pattern matching before pagination; retrieve only candidates of the SQL filters.
+      const batchSize = 250;
+      const candidates: Row[] = [];
+      for (let offset = 0; ; offset += batchSize) {
+        const part = await query.range(offset, offset + batchSize - 1);
+        if (part.error) throw part.error;
+        const batch = (part.data ?? []) as Row[];
+        candidates.push(...batch);
+        if (batch.length < batchSize || (part.count != null && candidates.length >= part.count)) break;
+      }
+      const matching = new Set(filterPatterns(candidates.map(row => mapPlate(row)), input).map(plate => plate.id));
+      const filtered = candidates.filter(row => matching.has(text(row.id)));
+      count = filtered.length;
+      rows = filtered.slice((page - 1) * pageSize, page * pageSize);
+    } else {
+      const result = await query.range((page - 1) * pageSize, page * pageSize - 1);
+      if (result.error) throw result.error;
+      rows = (result.data ?? []) as Row[];
+      count = result.count;
+    }
     const ids = rows.map((row) => text(row.id));
     const auctions = ids.length ? await db.from('public_auctions').select('*').in('plate_id', ids).order('starts_at', { ascending: false }) : { data: [], error: null };
     const mappedAuctions = ((auctions.data ?? []) as Row[]).map(mapAuction);

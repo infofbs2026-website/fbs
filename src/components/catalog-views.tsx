@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useTransition, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useDrawerFocus } from './use-drawer-focus';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
 import {
   LayoutGrid,
   RectangleHorizontal,
@@ -34,11 +33,13 @@ import {
   normalizePlateType,
   statusLabels
 } from '@/components/ui';
-import { CatalogFilters } from '@/components/catalog-filters';
+import { CatalogFilters, catalogFilterKey } from '@/components/catalog-filters';
 import { SharePlateButton } from '@/components/share-plate-button';
 import { SarSymbol, formatEnglishAmount } from '@/components/sar-symbol';
 import ledger from './plate-ledger.module.css';
 import drawer from './store-drawer.module.css';
+import { CatalogQueryLink, useCatalogNavigation } from './catalog-navigation';
+import { ScrollReveal } from './home-motion';
 import { publishStoreCounts } from './store-saved-counts';
 import { parseSavedIds, savedPlates, isSavedPlateId, STORE_CART_KEY, STORE_WISHLIST_KEY, STORE_UPDATE_EVENT } from '@/modules/marketplace/saved-store';
 
@@ -55,6 +56,8 @@ interface CatalogStageProps {
   currentPath: string;
   configured: boolean;
   available: boolean;
+  queryPending?: boolean;
+  savedInventory?: MarketplacePlate[];
   mode?: 'auction' | 'store';
 }
 
@@ -127,14 +130,14 @@ function PaginationControl({ direction, href }: { direction: 'previous' | 'next'
   }
 
   return (
-    <Link
+    <CatalogQueryLink
       href={href}
       title={label}
       aria-label={label}
       className={`${baseClass} border-[#E2DFD6] bg-white text-neutral-800 shadow-2xs hover:border-[#9E7B35] hover:bg-[#FAF7F0] hover:shadow-xs active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9E7B35]`}
     >
       {content}
-    </Link>
+    </CatalogQueryLink>
   );
 }
 
@@ -185,7 +188,7 @@ export function PlateCardWide({
       <div className="flex flex-col sm:flex-row items-stretch gap-4 flex-1 min-w-0">
         {/* Right: Plate Showcase Canvas with Etched FBS Watermark */}
         <Link
-          href={`/plates/${plate.slug}`}
+          prefetch={false} href={`/plates/${plate.slug}`}
           className="relative overflow-hidden w-full sm:w-[284px] xl:w-[312px] min-h-[134px] sm:min-h-[148px] shrink-0 rounded-[9px] px-2.5 py-5 sm:px-3.5 sm:py-6 flex items-center justify-center bg-gradient-to-b from-[#FFFFFF] via-[#F6F8FC] to-[#EBF0F6] border border-[#94A3B8] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_2px_6px_rgba(15,23,42,0.04)] group-hover:border-[#D9BB81] transition-all"
         >
           <FbsStageWatermark />
@@ -254,7 +257,7 @@ export function PlateCardWide({
             </div>
 
             {/* Plate typography headline */}
-            <Link href={`/plates/${plate.slug}`} className="block group-hover:text-[#9E7B35] transition-colors">
+            <Link prefetch={false} href={`/plates/${plate.slug}`} className="block group-hover:text-[#9E7B35] transition-colors">
               <h3 className="pf-type-h3 font-black text-[#14243C] tracking-tight flex flex-wrap items-center gap-2">
                 <span>{plate.lettersAr.join(' ')}</span>
                 <span className="font-norwester text-[#9E7B35] font-black text-xl sm:text-2xl">{plate.numbers}</span>
@@ -357,7 +360,7 @@ export function PlateCardWide({
           <div className="flex items-center gap-2 w-full sm:w-auto xl:w-full">
             <SharePlateButton slug={plate.slug} plateLabel={plateLabel} size="md" />
             <Link
-              href={`/plates/${plate.slug}`}
+              prefetch={false} href={`/plates/${plate.slug}`}
               className="group/btn flex-1 sm:min-w-[185px] min-h-11 py-2 px-4 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white text-sm font-bold shadow-2xs hover:shadow-xs active:scale-[0.99] transition-all flex items-center justify-center gap-1.5"
             >
               <Gavel size={13} className="text-[#D9BB81] shrink-0 transition-transform duration-200 group-hover/btn:-rotate-12" />
@@ -424,7 +427,7 @@ export function PlateTableView({
             return (
               <div role="row" key={plate.id} className={`${ledger.line} ${ledger.row}`} data-ledger-row>
                 <div role="cell" className={ledger.plate}>
-                  <Link href={detailsHref} className={ledger.plateLink} aria-label={`تفاصيل اللوحة ${plateLabel}`}>
+                  <Link prefetch={false} href={detailsHref} className={ledger.plateLink} aria-label={`تفاصيل اللوحة ${plateLabel}`}>
                     <PlateVisualizer lettersAr={plate.lettersAr} lettersEn={plate.lettersEn} numbers={plate.numbers} plateType={plate.type} compact />
                   </Link>
                 </div>
@@ -471,7 +474,7 @@ export function PlateTableView({
                   ) : (
                     <div className={ledger.auctionActions}>
                       <SharePlateButton slug={plate.slug} plateLabel={plateLabel} className="fbs-card-action-icon" />
-                      <Link href={detailsHref} className={ledger.primary}>{isLive ? 'دخول المزاد' : 'التفاصيل'}</Link>
+                      <Link prefetch={false} href={detailsHref} className={ledger.primary}>{isLive ? 'دخول المزاد' : 'التفاصيل'}</Link>
                     </div>
                   )}
                 </div>
@@ -503,11 +506,12 @@ export function CatalogStage({
   currentPath,
   configured,
   available,
+  queryPending = false,
+  savedInventory,
   mode = 'auction'
 }: CatalogStageProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [, startTransition] = useTransition();
+  const navigate = useCatalogNavigation();
+  const searchParams = useMemo(()=>new URLSearchParams(clean),[clean]);
   const isStore = mode === 'store';
 
   // Keep stale LIVE rows readable without offering a bidding action after expiry.
@@ -541,13 +545,28 @@ export function CatalogStage({
     rawView === 'table' ? 'table' : rawView === 'wide' ? 'wide' : 'grid';
 
   // Local state for instant zero-latency UI response
-  const [viewMode, setViewMode] = React.useOptimistic(urlMode);
+  const viewMode = urlMode;
   const queryText = searchParams.get('q') || '';
   const [searchDraft, setSearchDraft] = useState({ queryText, value: queryText });
   if (searchDraft.queryText !== queryText) setSearchDraft({ queryText, value: queryText });
   const searchQ = searchDraft.value;
   const setSearchQ = (value: string) => setSearchDraft({ queryText, value });
   const [isFiltersOpen, setIsFiltersOpen] = useState<boolean>(false);
+  const [mobileFilters, setMobileFilters] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 1023px)');
+    const update = () => setMobileFilters(media.matches);
+    update();
+    media.addEventListener('change',update);
+    return () => media.removeEventListener('change',update);
+  },[]);
+  useDrawerFocus('catalog-filters-panel',isFiltersOpen && mobileFilters);
+  useEffect(() => {
+    if (!isFiltersOpen || !mobileFilters) return;
+    const escape = (e:KeyboardEvent) => { if (e.key==='Escape') setIsFiltersOpen(false); };
+    window.addEventListener('keydown',escape);
+    return () => window.removeEventListener('keydown',escape);
+  },[isFiltersOpen,mobileFilters]);
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -561,6 +580,7 @@ export function CatalogStage({
     if (searchParams.get('lettersPattern')) count++;
     if (searchParams.get('digitsCount') || searchParams.get('numbersPattern')) count++;
     if (searchParams.get('city')) count++;
+    if (searchParams.get('type')) count++;
     if (searchParams.get('featured')) count++;
     const sort = searchParams.get('sort');
     if (sort && sort !== 'newest') count++;
@@ -608,10 +628,10 @@ export function CatalogStage({
       const next = new URLSearchParams(searchParams.toString());
       next.delete('drawer');
       const query = next.toString();
-      router.replace(query ? `${currentPath}?${query}` : currentPath, { scroll: false });
+      navigate(query ? `${currentPath}?${query}` : currentPath,true);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [currentPath, isStore, requestedDrawer, router, searchParams]);
+  }, [currentPath, isStore, requestedDrawer, navigate, searchParams]);
 
   useEffect(() => {
     if (!isStore) return;
@@ -663,9 +683,10 @@ export function CatalogStage({
   // A catalog page is only a filtered, paginated slice. Resolve saved IDs
   // outside it against the published direct-sale inventory, not local counts.
   const missingIds = useMemo(() => {
+    if (savedInventory) return [];
     const visible = new Set(plates.map(plate => plate.id));
     return [...new Set([...cartIds, ...wishlistIds])].filter(id => !visible.has(id) && isSavedPlateId(id)).sort();
-  }, [plates, cartIds, wishlistIds]);
+  }, [plates, cartIds, wishlistIds, savedInventory]);
   const lookupKey = missingIds.join(',');
   useEffect(() => {
     if (!isStore || !lookupKey) return;
@@ -692,7 +713,7 @@ export function CatalogStage({
   }, [isStore, lookupKey, lookupRetry]);
   const savedPending = !savedReady || (!!lookupKey && lookup.key !== lookupKey);
   const savedFailed = !!lookupKey && lookup.key === lookupKey && lookup.failed;
-  const resolvedRows = useMemo(() => [...(lookup.key === lookupKey ? lookup.rows : []), ...plates], [lookup, lookupKey, plates]);
+  const resolvedRows = useMemo(() => savedInventory ?? [...(lookup.key === lookupKey ? lookup.rows : []), ...plates], [lookup, lookupKey, plates, savedInventory]);
   const cartPlates = useMemo(() => savedPlates(cartIds, resolvedRows), [cartIds, resolvedRows]);
   const wishlistPlates = useMemo(() => savedPlates(wishlistIds, resolvedRows), [wishlistIds, resolvedRows]);
   useEffect(() => {
@@ -745,9 +766,7 @@ export function CatalogStage({
     }
     p.delete('page');
     const qs = p.toString();
-    startTransition(() => {
-      router.push(qs ? `${currentPath}?${qs}` : currentPath, { scroll: false });
-    });
+    navigate(qs ? `${currentPath}?${qs}` : currentPath);
   };
 
   const handleModeChange = (modeToSet: ViewMode) => {
@@ -760,10 +779,7 @@ export function CatalogStage({
       p.set('view', modeToSet);
     }
     const qs = p.toString();
-    startTransition(() => {
-      setViewMode(modeToSet);
-      router.replace(qs ? `${currentPath}?${qs}` : currentPath, { scroll: false });
-    });
+    navigate(qs ? `${currentPath}?${qs}` : currentPath,true);
   };
 
   const totalPages = Math.ceil(total / pageSize) || 1;
@@ -820,6 +836,8 @@ export function CatalogStage({
             <Search size={14} className="ms-1.5 sm:ms-2 text-neutral-600 shrink-0" />
             <input
               id="header-search-q"
+              enterKeyHint="search"
+              autoComplete="off"
               type="text"
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
@@ -908,53 +926,47 @@ export function CatalogStage({
       {/* ============================================================== */}
       <div
         className={
-          isFiltersOpen
+          isFiltersOpen && !mobileFilters
             ? 'grid gap-4 xl:gap-5 lg:grid-cols-[255px_minmax(0,1fr)] xl:grid-cols-[265px_minmax(0,1fr)] items-start'
             : 'w-full'
         }
       >
-        {/* Collapsible Sticky Filter Sidebar (Shown when Filter button is clicked) */}
-        {isFiltersOpen && (
-          <aside
-            id="catalog-filters-panel"
-            className="lg:sticky lg:top-24 self-start min-w-0 animate-fade-in-up"
-          >
-            <CatalogFilters
-              initialQuery={clean}
-              cities={cities}
-              types={types}
-              currentPath={currentPath}
-              onClose={() => setIsFiltersOpen(false)}
-            />
+        {isFiltersOpen && (mobileFilters ? createPortal(
+          <aside id="catalog-filters-panel" role="dialog" aria-modal="true" aria-label="تصفية اللوحات" className="fixed inset-0 z-[130] bg-white">
+            <CatalogFilters key={catalogFilterKey(clean)} initialQuery={clean} cities={cities} types={types} currentPath={currentPath} onClose={()=>setIsFiltersOpen(false)}/>
+          </aside>,document.body
+        ) : (
+          <aside id="catalog-filters-panel" className="lg:sticky lg:top-24 self-start min-w-0">
+            <CatalogFilters key={catalogFilterKey(clean)} initialQuery={clean} cities={cities} types={types} currentPath={currentPath} onClose={()=>setIsFiltersOpen(false)}/>
           </aside>
-        )}
+        ))}
 
-        {/* Selected View Mode Stage */}
-        <div className="flex flex-col min-w-0" style={{ containerType: 'inline-size' }}>
+        {/* Results stay readable during a server request; feedback is immediate. */}
+        <div className="flex flex-col min-w-0" style={{ containerType: 'inline-size' }} aria-busy={queryPending} data-catalog-results>
+          <div className="mb-3 flex min-h-8 items-center justify-between text-sm font-semibold text-[#526071]" role="status">
+            {queryPending ? <span className="inline-flex items-center gap-2"><span className="size-3 rounded-full border-2 border-[#d9bb81] border-t-[#14243c] motion-safe:animate-spin"/>جاري تحديث النتائج…</span> : <span>{total} لوحة</span>}
+          </div>
           {plates.length ? (
             <>
               {viewMode === 'grid' && (
                 <div
                   className={`grid grid-cols-1 sm:grid-cols-2 ${
-                    isFiltersOpen ? 'lg:grid-cols-2 xl:grid-cols-3' : 'md:grid-cols-3 xl:grid-cols-4'
+                    isFiltersOpen && !mobileFilters ? 'lg:grid-cols-2 xl:grid-cols-3' : 'md:grid-cols-3 xl:grid-cols-4'
                   } gap-3 sm:gap-3.5 lg:gap-4 items-stretch`}
                 >
                   {plates.map((plate, idx) => (
-                    <div
-                      key={plate.id}
-                      className="fbs-catalog-arrive h-full"
-                      style={{ animationDelay: `${Math.min(idx * 40, 120)}ms` }}
-                    >
+                    <ScrollReveal key={plate.id} className="h-full" distance={24} initialOpacity={.76} delay={(idx % 4) * 55}>
                       <PlateCard
                         plate={plate}
                         mode={mode}
+                        prefetchDetails={false}
                         isFavorite={wishlistIds.includes(plate.id)}
                         isInCart={cartIds.includes(plate.id)}
                         onToggleFavorite={isStore ? toggleWishlist : undefined}
                         onToggleCart={isStore ? toggleCart : undefined}
                         onBuyNow={isStore ? handleBuyNow : undefined}
                       />
-                    </div>
+                    </ScrollReveal>
                   ))}
                 </div>
               )}
@@ -962,11 +974,7 @@ export function CatalogStage({
               {viewMode === 'wide' && (
                 <div className="space-y-4">
                   {plates.map((plate, idx) => (
-                    <div
-                      key={plate.id}
-                      className="fbs-catalog-arrive"
-                      style={{ animationDelay: `${Math.min(idx * 40, 120)}ms` }}
-                    >
+                    <ScrollReveal key={plate.id} distance={24} initialOpacity={.76} delay={(idx % 3) * 45}>
                       <PlateCardWide
                         plate={plate}
                         mode={mode}
@@ -976,7 +984,7 @@ export function CatalogStage({
                         onToggleCart={isStore ? toggleCart : undefined}
                         onBuyNow={isStore ? handleBuyNow : undefined}
                       />
-                    </div>
+                    </ScrollReveal>
                   ))}
                 </div>
               )}
@@ -1003,8 +1011,11 @@ export function CatalogStage({
                   : 'لا توجد لوحات مطابقة لخيارات البحث'
               }
               description="جرّب تعديل معايير البحث أو تصفية الحروف والأرقام للاطلاع على كافة اللوحات المتاحة."
-              href={currentPath}
-              label="عرض كل اللوحات"
+              onAction={() => {
+                if (configured && !available) window.location.reload();
+                else navigate(clean.view ? `${currentPath}?view=${encodeURIComponent(clean.view)}` : currentPath);
+              }}
+              label={configured && !available ? 'إعادة المحاولة' : 'عرض كل اللوحات'}
             />
           )}
 
@@ -1195,7 +1206,7 @@ export function CatalogStage({
                         className={drawer.item}
                       >
                         <Link
-                          href={`/plates/${item.slug}`}
+                          prefetch={false} href={`/plates/${item.slug}`}
                           onClick={() => setDrawerTab(null)}
                           className={drawer.plate}
                           aria-label={`عرض تفاصيل اللوحة ${item.lettersAr.join(' ')} ${item.numbers}`}
@@ -1290,7 +1301,7 @@ export function CatalogStage({
                       <span>مراجعة الشراء</span>
                     </button>
                     <Link
-                      href={`/plates/${cartPlates[0].slug}`}
+                      prefetch={false} href={`/plates/${cartPlates[0].slug}`}
                       onClick={() => setDrawerTab(null)}
                       className="w-full rounded-xl border border-[#D9BB81] bg-white hover:bg-[#FAF7F0] py-3 px-4 pf-type-micro font-bold text-[#14243C] flex items-center justify-center gap-1.5 transition-all"
                     >

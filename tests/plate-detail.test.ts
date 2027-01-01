@@ -28,6 +28,9 @@ describe('plate detail sale type', () => {
     expect(html).not.toContain('/auction-room/');
     expect(html).not.toContain('سياسة التأمين');
     expect(html).not.toContain('OFFICIAL DIE-STAMP');
+    expect(html).not.toContain('نقل الملكية عبر أبشر');
+    expect(html).toContain('data-plate-specs');
+    expect(html).toContain('data-plate-price-actions');
   });
 
   it('shows elapsed LIVE listings as ended without advertising bidding', async () => {

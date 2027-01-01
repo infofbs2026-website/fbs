@@ -138,3 +138,23 @@ describe('saved direct-sale listings', () => {
     ]);
   });
 });
+
+describe('advanced filter query', () => {
+  it('applies multi-city, preset price, and patterns before pagination', async () => {
+    const calls: unknown[][] = [];
+    const candidate = { id: 'valid', slug:'valid', letters_ar:['ب','ب','ب'], letters_en:['B','B','B'], numbers:'7777', price_minor:1000000 };
+    const other = { ...candidate, id:'other', numbers:'1234' };
+    const q = {
+      in:(field:string,value:string[])=>{calls.push([field,value]);return q;},
+      lt:(field:string,value:number)=>{calls.push([field,value]);return q;},
+      order:()=>q,
+      range:async()=>({data:[other,candidate],count:2,error:null}),
+    };
+    mocks.admin.mockReturnValue({from:(table:string)=>({select:()=>table==='public_plates'?q:{in:()=>({order:async()=>({data:[],error:null})})}})});
+    const result = await getMarketplace({city:'الرياض,جدة',priceRange:'under_15k',numbersPattern:'4_same',pageSize:1});
+    expect(calls).toContainEqual(['city',['الرياض','جدة']]);
+    expect(calls).toContainEqual(['price_minor',1500000]);
+    expect(result.total).toBe(1);
+    expect(result.plates.map(plate=>plate.id)).toEqual(['valid']);
+  });
+});

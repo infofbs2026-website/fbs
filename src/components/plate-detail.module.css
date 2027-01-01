@@ -1,0 +1,20 @@
+.specs {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.75rem .75rem; margin-block-start:1rem; padding-block-start:1rem;
+  border-block-start:1px solid #e7e5e0;
+}
+.spec { display:flex; align-items:baseline; gap:.375rem; min-width:0; font-size:14px; line-height:1.65; }
+.spec dt { flex:none; color:#657287; }
+.spec dd { min-width:0; margin:0; padding-inline-start:.375rem; border-inline-start:1px solid #d8c9a8; font-weight:700; color:#14243c; overflow-wrap:anywhere; }
+.spec dd[data-verified] { color:#06744e; }
+.actionContainer { container-type:inline-size; }
+.actionRow { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+.actionRow button { min-width:0; min-height:44px; padding:.625rem .5rem; gap:.375rem; font-size:14px; line-height:1.4; }
+.actionRow svg { flex:none; }
+.short { display:none; }
+@container (max-width: 350px) {
+  .full { display:none; }
+  .short { display:inline; }
+  .actionRow button { padding-inline:.375rem; gap:.25rem; }
+  .actionRow svg { width:16px; height:16px; }
+}

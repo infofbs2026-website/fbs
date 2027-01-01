@@ -56,12 +56,14 @@ export function EmptyState({
   title = 'لا توجد لوحات متاحة حاليًا',
   description = 'عد قريبًا للاطلاع على اللوحات المعتمدة والمزادات الجديدة.',
   href,
-  label
+  label,
+  onAction
 }: {
   title?: string;
   description?: string;
   href?: string;
   label?: string;
+  onAction?: () => void;
 }) {
   return (
     <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/80 p-8 text-center shadow-sm">
@@ -70,7 +72,11 @@ export function EmptyState({
       </span>
       <h2 className="text-lg font-bold text-navy">{title}</h2>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">{description}</p>
-      {href && (
+      {onAction ? (
+        <button type="button" onClick={onAction} className="btn btn-navy mt-6 text-sm">
+          {label}<ArrowLeft size={16} />
+        </button>
+      ) : href && (
         <Link href={href} className="btn btn-navy mt-6 text-xs">
           {label}
           <ArrowLeft size={16} />
@@ -278,6 +284,7 @@ export function PlateCard({
   isFavorite = false,
   isInCart = false,
   demo = false,
+  prefetchDetails,
   onToggleFavorite,
   onToggleCart,
   onBuyNow
@@ -287,6 +294,7 @@ export function PlateCard({
   isFavorite?: boolean;
   isInCart?: boolean;
   demo?: boolean;
+  prefetchDetails?: boolean;
   onToggleFavorite?: (plate: MarketplacePlate) => void;
   onToggleCart?: (plate: MarketplacePlate) => void;
   onBuyNow?: (plate: MarketplacePlate) => void;
@@ -399,7 +407,7 @@ export function PlateCard({
 
       {/* 2. Center: Authentic Saudi Plate on Platinum Showcase Stage with Etched FBS Watermark */}
       <Link
-        href={`/plates/${plate.slug}`}
+        prefetch={prefetchDetails} href={`/plates/${plate.slug}`}
         className="relative overflow-hidden my-1.5 sm:my-2 flex items-center justify-center rounded-[9px] bg-[#f3f5f7] px-2 py-3.5 sm:px-2.5 sm:py-4 min-h-[112px] sm:min-h-[126px] lg:min-h-[132px] border border-[#94A3B8] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_2px_6px_rgba(15,23,42,0.04)] transition-all duration-300 group-hover:border-[#D9BB81]"
       >
         <FbsStageWatermark />
@@ -446,7 +454,7 @@ export function PlateCard({
             </button>
           ) : (
             <Link
-              href={`/plates/${plate.slug}`}
+              prefetch={prefetchDetails} href={`/plates/${plate.slug}`}
               className="group/btn shrink-0 min-h-11 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white text-sm font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5"
             >
               <ShoppingBag size={13} className="text-[#D9BB81] shrink-0" />
@@ -482,7 +490,7 @@ export function PlateCard({
             </div>
 
             <Link
-              href={`/plates/${plate.slug}`}
+              prefetch={prefetchDetails} href={`/plates/${plate.slug}`}
               className="group/btn shrink-0 min-h-11 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white text-sm font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5"
             >
               <Gavel size={12} className="text-[#D9BB81] shrink-0 transition-transform duration-200 group-hover/btn:-rotate-12" />

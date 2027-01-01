@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { Heart, ShoppingBag } from 'lucide-react';
+import detail from './plate-detail.module.css';
 
 const WISHLIST_KEY = 'fbs_store_wishlist';
 const CART_KEY = 'fbs_store_cart';
@@ -59,26 +60,28 @@ export function StorePlateActions({ plateId }: { plateId: string }) {
   }
 
   return (
-    <div className="space-y-3">
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+    <div className={detail.actionContainer}>
+      <div className={detail.actionRow} data-plate-price-actions>
         <button
           type="button"
           onClick={() => {
             if (updateStore(CART_KEY, false)) router.push('/plates?drawer=cart');
           }}
           className="btn btn-gold w-full font-bold"
+          aria-label="الشراء المباشر"
         >
           <ShoppingBag size={17} />
-          <span>الشراء المباشر</span>
+          <span className={detail.full}>الشراء المباشر</span><span className={detail.short} aria-hidden="true">شراء مباشر</span>
         </button>
         <button
           type="button"
           aria-pressed={isFavorite}
+          aria-label={isFavorite ? 'محفوظة في المفضلة' : 'حفظ في المفضلة'}
           onClick={() => updateStore(WISHLIST_KEY, true)}
           className="btn btn-outline w-full font-bold"
         >
           <Heart size={17} className={isFavorite ? 'fill-rose-500 text-rose-500' : 'text-gold-accent'} />
-          <span>{isFavorite ? 'محفوظة في المفضلة' : 'حفظ في المفضلة'}</span>
+          <span className={detail.full}>{isFavorite ? 'محفوظة في المفضلة' : 'حفظ في المفضلة'}</span><span className={detail.short} aria-hidden="true">{isFavorite ? 'محفوظة' : 'المفضلة'}</span>
         </button>
       </div>
       {error ? <p role="alert" className="text-xs text-red-700">{error}</p> : null}
