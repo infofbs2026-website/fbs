@@ -20,6 +20,8 @@ describe('home inventory', () => {
     const store = children.find(child => child?.props && 'liveAuctions' in child.props);
     expect((hero?.props?.initialPlate as {id:string}).id).toBe('auction');
     expect(hero?.props?.allLivePlates).toHaveLength(1);
+    const rail = children.find(child => child?.props && 'endingSoonAuctions' in child.props);
+    expect(rail?.props?.endingSoonAuctions).toEqual(hero?.props?.allLivePlates);
     expect((store?.props?.liveAuctions as Array<{id:string}>).map(plate => plate.id)).toEqual(['store']);
   });
 
@@ -49,9 +51,14 @@ describe('home inventory', () => {
     }));
     const result = await Home();
     const html = renderToStaticMarkup(result.props.children[0]);
+    expect(result.props.children.some((child: { props?: Record<string, unknown> } | null) =>
+      child?.props && 'endingSoonAuctions' in child.props
+    )).toBe(false);
     const card = html.slice(html.indexOf('id="hero-auction-card"'));
     expect(html).toContain('id="hero-auction-card"');
     expect(card).toContain('مزاد منتهٍ');
+    expect(card).toContain('عدد المزايدات');
+    expect(card).toContain('المزاد التالي');
     expect(card).toContain('إيقاف عرض المزادات');
     expect(card).toContain('تفاصيل المزاد');
     expect(card).toContain('href="/plates/fbs-1"');

@@ -47,11 +47,11 @@ async function getHomeAuctions() {
     const history = await getMarketplace({ auctionStatus: 'COMPLETED', pageSize: 12 });
     pastAuctions = pastHeroQueue(history.plates, undefined, asOf);
   }
-  return { liveAuctions, heroAuctions, pastAuctions, asOf };
+  return { heroAuctions, pastAuctions, asOf };
 }
 
 export default async function Home() {
-  const [{ liveAuctions, heroAuctions, pastAuctions, asOf }, store, siteSettings] = await Promise.all([
+  const [{ heroAuctions, pastAuctions, asOf }, store, siteSettings] = await Promise.all([
     getHomeAuctions(),
     getMarketplace({ auctionStatus: 'DIRECT', pageSize: 8 }),
     getSiteSettings(),
@@ -59,9 +59,6 @@ export default async function Home() {
 
   return (
     <>
-      {/* ============================================================== */}
-      {/* 01. HERO CINEMATIC (MIDNIGHT NAVY #08162B)                     */}
-      {/* ============================================================== */}
       <HeroCinematic
         hasAnnouncement={Boolean(siteSettings.announcementEnabled && siteSettings.announcementText.trim())}
         initialPlate={heroAuctions[0] ?? pastAuctions[0]}
@@ -70,29 +67,10 @@ export default async function Home() {
         allLivePlates={heroAuctions}
       />
 
-      {/* ============================================================== */}
-      {/* 02. مزادات اللحظات الأخيرة (PURE WHITE #FFFFFF)                */}
-      {/* ============================================================== */}
-      {liveAuctions.length > 0 && <HomeEndingSoon endingSoonAuctions={liveAuctions} />}
-
-      {/* ============================================================== */}
-      {/* 03. كيف تعمل المنصة (SOFT GRAY #F0F1F2 + CALM ICONS)           */}
-      {/* ============================================================== */}
-      <HomeHowItWorks />
-
-      {/* ============================================================== */}
-      {/* 04. اللوحات المميزة (WARM IVORY #F7F6F3 + 2x4 COMPACT CARDS)   */}
-      {/* ============================================================== */}
+      {heroAuctions.length > 0 && <HomeEndingSoon endingSoonAuctions={heroAuctions} />}
       <HomeLiveAuctions liveAuctions={store.plates} />
-
-      {/* ============================================================== */}
-      {/* 06. الثقة والمميزات (WARM IVORY #F7F6F3 + WHITE CARDS)         */}
-      {/* ============================================================== */}
       <HomeWhyFbs />
-
-      {/* ============================================================== */}
-      {/* EXECUTIVE CONCIERGE BANNER                                     */}
-      {/* ============================================================== */}
+      <HomeHowItWorks />
       <HomeConciergeCta siteSettings={siteSettings} />
     </>
   );

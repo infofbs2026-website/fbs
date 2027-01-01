@@ -8,13 +8,11 @@ import {
   Check,
   Search,
   RotateCcw,
-  SlidersHorizontal,
   Coins,
   FileText,
   Hash,
   MapPin,
   ArrowUpDown,
-  ShieldCheck,
   X
 } from 'lucide-react';
 import { SarSymbol } from '@/components/sar-symbol';
@@ -30,7 +28,6 @@ interface CatalogFiltersProps {
 export function CatalogFilters({
   initialQuery,
   cities,
-  types,
   currentPath,
   onClose
 }: CatalogFiltersProps) {
@@ -38,8 +35,6 @@ export function CatalogFilters({
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
-  // Controlled search text
-  const [q, setQ] = useState(initialQuery.q || '');
 
   // Controlled Custom Price Range
   const [minPrice, setMinPrice] = useState(initialQuery.minPrice || '');
@@ -282,12 +277,8 @@ export function CatalogFilters({
       <div className="shrink-0 border-b border-[#EFECE6] pb-3.5 mb-3.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#14243C] text-[#D9BB81] border border-[#14243C] shadow-xs shrink-0">
-              <SlidersHorizontal size={16} />
-            </div>
             <div className="flex flex-col min-w-0">
-              <h2 className="text-sm font-black text-[#14243C] leading-tight">تصفية اللوحات</h2>
-              <span className="text-[11px] font-semibold text-slate-500 mt-0.5">تخصيص الخيارات والمعايير</span>
+              <h2 className="pf-type-h3 font-bold text-navy">التصفية</h2>
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -299,7 +290,7 @@ export function CatalogFilters({
                     router.push(currentPath, { scroll: false });
                   });
                 }}
-                className="flex items-center gap-1 text-[11px] font-extrabold text-rose-600 hover:text-rose-700 transition-all bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg border border-rose-200/80 active:scale-95 shrink-0"
+                className="flex items-center gap-1 text-sm font-extrabold text-rose-600 hover:text-rose-700 transition-all bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg border border-rose-200/80 active:scale-95 shrink-0"
                 title="مسح كافة الفلاتر"
               >
                 <RotateCcw size={11} strokeWidth={2.5} />
@@ -312,7 +303,7 @@ export function CatalogFilters({
                 onClick={onClose}
                 aria-label="إخفاء الفلاتر"
                 title="إخفاء الفلاتر"
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5E0D5] bg-[#FAF9F6] text-slate-500 hover:border-[#14243C] hover:text-[#14243C] transition-all active:scale-95 shrink-0"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5E0D5] bg-[#FAF9F6] text-ink-soft hover:border-[#14243C] hover:text-[#14243C] transition-all active:scale-95 shrink-0"
               >
                 <X size={14} />
               </button>
@@ -328,7 +319,7 @@ export function CatalogFilters({
             <ArrowUpDown size={13} className="text-[#9E7B35]" />
             <span className="text-xs font-black text-[#14243C]">ترتيب حسب</span>
           </div>
-          <span className="text-[10px] font-bold text-slate-400">عرض النتائج</span>
+          <span className="text-xs font-bold text-ink-soft">عرض النتائج</span>
         </div>
         <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F6F4EF] border border-[#E5E0D5]">
           {[
@@ -340,9 +331,10 @@ export function CatalogFilters({
             return (
               <button
                 key={s.id}
+                aria-pressed={active}
                 type="button"
                 onClick={() => updateQuery({ sort: s.id })}
-                className={`rounded-lg py-2 px-1.5 text-[11px] font-black transition-all text-center ${
+                className={`rounded-lg py-1 px-1 text-sm leading-tight font-black transition-all text-center ${
                   active
                     ? 'bg-[#14243C] text-[#FAF9F6] shadow-xs'
                     : 'text-slate-600 hover:text-[#14243C] hover:bg-white/70 font-bold'
@@ -370,6 +362,7 @@ export function CatalogFilters({
           >
             <button
               type="button"
+              aria-expanded={openSections.price}
               onClick={() => toggleSection('price')}
               className="flex w-full items-center justify-between py-3 px-3.5 text-start transition-colors gap-2.5"
             >
@@ -384,48 +377,44 @@ export function CatalogFilters({
                   <Coins size={15} />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-black text-[#14243C] text-[13px] leading-tight">نطاق السعر</span>
+                  <span className="font-black text-[#14243C] text-sm leading-tight">نطاق السعر</span>
                   {!priceSummaryLabel && (
-                    <span className="text-[10px] font-semibold text-slate-400 mt-0.5">تحديد السعر بالريال</span>
+                    <span className="text-xs font-semibold text-ink-soft mt-0.5">تحديد السعر بالريال</span>
                   )}
                 </div>
-                {priceSummaryLabel && (
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      clearPrice();
-                    }}
-                    className="ms-auto inline-flex items-center gap-1 rounded-md bg-[#14243C] text-[#D9BB81] border border-[#D9BB81]/30 px-2 py-0.5 text-[10px] font-extrabold hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all max-w-[130px]"
-                    title="إلغاء فلتر السعر"
-                  >
-                    <span className="truncate">{priceSummaryLabel}</span>
-                    <X size={10} className="shrink-0" />
-                  </span>
-                )}
+
               </div>
               <div
                 className={`flex h-6.5 w-6.5 items-center justify-center rounded-md shrink-0 transition-all duration-200 ${
                   openSections.price
                     ? 'rotate-180 text-[#14243C] bg-[#F4F1EA]'
-                    : 'text-slate-400 bg-white border border-[#EAE6DF]'
+                    : 'text-ink-soft bg-white border border-[#EAE6DF]'
                 }`}
               >
                 <ChevronDown size={14} />
               </div>
             </button>
+            {priceSummaryLabel && (
+              <button type="button" onClick={clearPrice} title="إلغاء فلتر السعر"
+                className="flex w-full items-center justify-between gap-2 bg-navy px-3 py-2 text-start text-sm text-gold-light">
+                <span className="sr-only">إلغاء فلتر السعر</span>
+                <span>{priceSummaryLabel}</span>
+                <X size={16} className="shrink-0" />
+              </button>
+            )}
 
             {openSections.price && (
               <div className="border-t border-[#EFECE6] p-3.5 space-y-3.5 bg-[#FAF9F6]/50">
                 {/* Custom Min / Max Inputs */}
                 <div>
-                  <span className="block text-[11px] font-black text-[#14243C] mb-2">
+                  <span className="block text-sm font-black text-[#14243C] mb-2">
                     نطاق مخصص (ريال سعودي):
                   </span>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="flex items-center gap-1.5 px-2.5 rounded-lg border border-[#E2DDD3] bg-white focus-within:border-[#14243C] transition-all overflow-hidden">
-                      <span className="shrink-0 text-[11px] font-bold text-slate-400">من</span>
+                      <span className="shrink-0 text-sm font-bold text-ink-soft">من</span>
                       <input
-                        type="number"
+                        type="number" aria-label="أقل سعر بالريال"
                         placeholder="0"
                         value={minPrice}
                         onChange={(e) => setMinPrice(e.target.value)}
@@ -436,9 +425,9 @@ export function CatalogFilters({
                       />
                     </div>
                     <div className="flex items-center gap-1.5 px-2.5 rounded-lg border border-[#E2DDD3] bg-white focus-within:border-[#14243C] transition-all overflow-hidden">
-                      <span className="shrink-0 text-[11px] font-bold text-slate-400">إلى</span>
+                      <span className="shrink-0 text-sm font-bold text-ink-soft">إلى</span>
                       <input
-                        type="number"
+                        type="number" aria-label="أعلى سعر بالريال"
                         placeholder="500,000"
                         value={maxPrice}
                         onChange={(e) => setMaxPrice(e.target.value)}
@@ -452,14 +441,14 @@ export function CatalogFilters({
 
                   {/* Range Slider for Quick Max Price Dragging */}
                   <div className="mt-3 px-0.5">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 mb-1.5">
+                    <div className="flex items-center justify-between text-sm font-bold text-ink-soft mb-1.5">
                       <span>الحد الأقصى التقديري</span>
                       <span className="font-norwester text-[#9E7B35] font-black text-xs">
                         {Number(sliderMax).toLocaleString()} ﷼
                       </span>
                     </div>
                     <input
-                      type="range"
+                      type="range" aria-label="الحد الأقصى للسعر بالريال"
                       min="15000"
                       max="1000000"
                       step="5000"
@@ -485,7 +474,7 @@ export function CatalogFilters({
 
                 {/* Preset Price Checkboxes */}
                 <div className="border-t border-[#E6E2D8] pt-3 space-y-1.5 max-h-52 overflow-y-auto custom-scrollbar pe-1">
-                  <span className="block text-[11px] font-black text-[#14243C] mb-1.5">
+                  <span className="block text-sm font-black text-[#14243C] mb-1.5">
                     فئات الأسعار السريعة:
                   </span>
                   {[
@@ -497,7 +486,7 @@ export function CatalogFilters({
                   ].map((tier) => {
                     const checked = isPriceRangeChecked(tier.id);
                     return (
-                      <label
+                      <button type="button" aria-pressed={checked}
                         key={tier.id}
                         onClick={(e) => {
                           e.preventDefault();
@@ -508,7 +497,7 @@ export function CatalogFilters({
                           });
                           closeSection('price');
                         }}
-                        className={`flex items-center justify-between rounded-lg p-2.5 text-xs font-bold cursor-pointer transition-all border ${
+                        className={`flex w-full items-center justify-between gap-1 rounded-lg p-2 text-sm font-bold cursor-pointer transition-all border ${
                           checked
                             ? 'bg-[#14243C]/[0.05] text-[#14243C] border-[#14243C]/40 shadow-2xs'
                             : 'bg-white hover:bg-[#FAF9F6] border-[#E6E2D8] text-slate-700'
@@ -526,8 +515,8 @@ export function CatalogFilters({
                           </span>
                           <span>{tier.label}</span>
                         </div>
-                        <SarSymbol className={`w-3.5 h-3.5 ${checked ? 'text-[#9E7B35]' : 'text-slate-400'}`} />
-                      </label>
+                        <SarSymbol className={`w-3.5 h-3.5 ${checked ? 'text-[#9E7B35]' : 'text-ink-soft'}`} />
+                      </button>
                     );
                   })}
                 </div>
@@ -547,6 +536,7 @@ export function CatalogFilters({
           >
             <button
               type="button"
+              aria-expanded={openSections.letters}
               onClick={() => toggleSection('letters')}
               className="flex w-full items-center justify-between py-3 px-3.5 text-start transition-colors gap-2.5"
             >
@@ -561,35 +551,31 @@ export function CatalogFilters({
                   <FileText size={15} />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-black text-[#14243C] text-[13px] leading-tight">الحروف</span>
+                  <span className="font-black text-[#14243C] text-sm leading-tight">الحروف</span>
                   {!lettersSummaryLabel && (
-                    <span className="text-[10px] font-semibold text-slate-400 mt-0.5">تشكيل وتكرار الأحرف</span>
+                    <span className="text-xs font-semibold text-ink-soft mt-0.5">تشكيل وتكرار الأحرف</span>
                   )}
                 </div>
-                {lettersSummaryLabel && (
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      clearLetters();
-                    }}
-                    className="ms-auto inline-flex items-center gap-1 rounded-md bg-[#14243C] text-[#D9BB81] border border-[#D9BB81]/30 px-2 py-0.5 text-[10px] font-extrabold hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all max-w-[130px]"
-                    title="إلغاء فلتر الحروف"
-                  >
-                    <span className="truncate">{lettersSummaryLabel}</span>
-                    <X size={10} className="shrink-0" />
-                  </span>
-                )}
+
               </div>
               <div
                 className={`flex h-6.5 w-6.5 items-center justify-center rounded-md shrink-0 transition-all duration-200 ${
                   openSections.letters
                     ? 'rotate-180 text-[#14243C] bg-[#F4F1EA]'
-                    : 'text-slate-400 bg-white border border-[#EAE6DF]'
+                    : 'text-ink-soft bg-white border border-[#EAE6DF]'
                 }`}
               >
                 <ChevronDown size={14} />
               </div>
             </button>
+            {lettersSummaryLabel && (
+              <button type="button" onClick={clearLetters} title="إلغاء فلتر الحروف"
+                className="flex w-full items-center justify-between gap-2 bg-navy px-3 py-2 text-start text-sm text-gold-light">
+                <span className="sr-only">إلغاء فلتر الحروف</span>
+                <span>{lettersSummaryLabel}</span>
+                <X size={16} className="shrink-0" />
+              </button>
+            )}
 
             {openSections.letters && (
               <div className="border-t border-[#EFECE6] p-3.5 space-y-2 bg-[#FAF9F6]/50 max-h-56 overflow-y-auto custom-scrollbar pe-1">
@@ -601,14 +587,14 @@ export function CatalogFilters({
                 ].map((pattern) => {
                   const checked = isLetterPatternChecked(pattern.id);
                   return (
-                    <label
+                    <button type="button" aria-pressed={checked}
                       key={pattern.id}
                       onClick={(e) => {
                         e.preventDefault();
                         toggleArrayParam('lettersPattern', pattern.id);
                         closeSection('letters');
                       }}
-                      className={`flex items-center justify-between rounded-lg p-2.5 text-xs font-bold cursor-pointer transition-all border ${
+                      className={`flex w-full items-center justify-between gap-1 rounded-lg p-2 text-sm font-bold cursor-pointer transition-all border ${
                         checked
                           ? 'bg-[#14243C]/[0.05] text-[#14243C] border-[#14243C]/40 shadow-2xs'
                           : 'bg-white hover:bg-[#FAF9F6] border-[#E6E2D8] text-slate-700'
@@ -626,10 +612,10 @@ export function CatalogFilters({
                         </span>
                         <span>{pattern.label}</span>
                       </div>
-                      <span className="rounded bg-[#F4F1EA] px-2 py-0.5 text-[11px] font-extrabold text-[#14243C] border border-[#E2DDD3]">
+                      <span className="rounded bg-[#F4F1EA] px-2 py-0.5 text-sm font-extrabold text-[#14243C] border border-[#E2DDD3]">
                         {pattern.hint}
                       </span>
-                    </label>
+                    </button>
                   );
                 })}
               </div>
@@ -648,6 +634,7 @@ export function CatalogFilters({
           >
             <button
               type="button"
+              aria-expanded={openSections.numbers}
               onClick={() => toggleSection('numbers')}
               className="flex w-full items-center justify-between py-3 px-3.5 text-start transition-colors gap-2.5"
             >
@@ -662,44 +649,40 @@ export function CatalogFilters({
                   <Hash size={15} />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-black text-[#14243C] text-[13px] leading-tight">الأرقام والتشكيل</span>
+                  <span className="font-black text-[#14243C] text-sm leading-tight">الأرقام والتشكيل</span>
                   {!numbersSummaryLabel && (
-                    <span className="text-[10px] font-semibold text-slate-400 mt-0.5">عدد الخانات والأنماط</span>
+                    <span className="text-xs font-semibold text-ink-soft mt-0.5">عدد الخانات والأنماط</span>
                   )}
                 </div>
-                {numbersSummaryLabel && (
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      clearNumbers();
-                    }}
-                    className="ms-auto inline-flex items-center gap-1 rounded-md bg-[#14243C] text-[#D9BB81] border border-[#D9BB81]/30 px-2 py-0.5 text-[10px] font-extrabold hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all max-w-[130px]"
-                    title="إلغاء فلتر الأرقام"
-                  >
-                    <span className="truncate">{numbersSummaryLabel}</span>
-                    <X size={10} className="shrink-0" />
-                  </span>
-                )}
+
               </div>
               <div
                 className={`flex h-6.5 w-6.5 items-center justify-center rounded-md shrink-0 transition-all duration-200 ${
                   openSections.numbers
                     ? 'rotate-180 text-[#14243C] bg-[#F4F1EA]'
-                    : 'text-slate-400 bg-white border border-[#EAE6DF]'
+                    : 'text-ink-soft bg-white border border-[#EAE6DF]'
                 }`}
               >
                 <ChevronDown size={14} />
               </div>
             </button>
+            {numbersSummaryLabel && (
+              <button type="button" onClick={clearNumbers} title="إلغاء فلتر الأرقام"
+                className="flex w-full items-center justify-between gap-2 bg-navy px-3 py-2 text-start text-sm text-gold-light">
+                <span className="sr-only">إلغاء فلتر الأرقام</span>
+                <span>{numbersSummaryLabel}</span>
+                <X size={16} className="shrink-0" />
+              </button>
+            )}
 
             {openSections.numbers && (
               <div className="border-t border-[#EFECE6] p-3.5 space-y-3.5 bg-[#FAF9F6]/50 max-h-64 overflow-y-auto custom-scrollbar pe-1">
                 {/* Digit count pills */}
                 <div>
-                  <span className="block text-[11px] font-black text-[#14243C] mb-2">
+                  <span className="block text-sm font-black text-[#14243C] mb-2">
                     عدد خانات الأرقام:
                   </span>
-                  <div className="grid grid-cols-4 gap-1.5">
+                  <div className="grid grid-cols-2 gap-2">
                     {[
                       { id: '1', label: 'أحادية', sub: '1' },
                       { id: '2', label: 'ثنائية', sub: '22' },
@@ -710,6 +693,7 @@ export function CatalogFilters({
                       return (
                         <button
                           key={digit.id}
+                          aria-pressed={active}
                           type="button"
                           onClick={() => {
                             updateQuery({
@@ -717,7 +701,7 @@ export function CatalogFilters({
                             });
                             closeSection('numbers');
                           }}
-                          className={`rounded-lg py-2 px-1 text-[11px] font-black transition-all text-center border ${
+                          className={`rounded-lg py-2 px-1 text-sm font-black transition-all text-center border ${
                             active
                               ? 'bg-[#14243C] text-[#FAF9F6] border-[#14243C] shadow-2xs'
                               : 'bg-white border-[#E2DDD3] text-slate-700 hover:border-[#14243C]/40'
@@ -732,7 +716,7 @@ export function CatalogFilters({
 
                 {/* Number Patterns */}
                 <div className="space-y-1.5 border-t border-[#E6E2D8] pt-3">
-                  <span className="block text-[11px] font-black text-[#14243C] mb-1.5">
+                  <span className="block text-sm font-black text-[#14243C] mb-1.5">
                     تشكيل الأرقام:
                   </span>
                   {[
@@ -745,14 +729,14 @@ export function CatalogFilters({
                   ].map((pattern) => {
                     const checked = isNumberPatternChecked(pattern.id);
                     return (
-                      <label
+                      <button type="button" aria-pressed={checked}
                         key={pattern.id}
                         onClick={(e) => {
                           e.preventDefault();
                           toggleArrayParam('numbersPattern', pattern.id);
                           closeSection('numbers');
                         }}
-                        className={`flex items-center justify-between rounded-lg p-2.5 text-xs font-bold cursor-pointer transition-all border ${
+                        className={`flex w-full items-center justify-between gap-1 rounded-lg p-2 text-sm font-bold cursor-pointer transition-all border ${
                           checked
                             ? 'bg-[#14243C]/[0.05] text-[#14243C] border-[#14243C]/40 shadow-2xs'
                             : 'bg-white hover:bg-[#FAF9F6] border-[#E6E2D8] text-slate-700'
@@ -771,12 +755,12 @@ export function CatalogFilters({
                           <span>{pattern.label}</span>
                         </div>
                         <span
-                          className="font-norwester text-[11px] font-bold text-[#14243C] rounded bg-[#F4F1EA] px-2 py-0.5 border border-[#E2DDD3]"
+                          className="font-norwester text-sm font-bold text-[#14243C] rounded bg-[#F4F1EA] px-2 py-0.5 border border-[#E2DDD3]"
                           dir="ltr"
                         >
                           {pattern.hint}
                         </span>
-                      </label>
+                      </button>
                     );
                   })}
                 </div>
@@ -796,6 +780,7 @@ export function CatalogFilters({
           >
             <button
               type="button"
+              aria-expanded={openSections.cities}
               onClick={() => toggleSection('cities')}
               className="flex w-full items-center justify-between py-3 px-3.5 text-start transition-colors gap-2.5"
             >
@@ -810,43 +795,39 @@ export function CatalogFilters({
                   <MapPin size={15} />
                 </div>
                 <div className="flex flex-col min-w-0">
-                  <span className="font-black text-[#14243C] text-[13px] leading-tight">المنطقة والمدينة</span>
+                  <span className="font-black text-[#14243C] text-sm leading-tight">المنطقة والمدينة</span>
                   {!citiesSummaryLabel && (
-                    <span className="text-[10px] font-semibold text-slate-400 mt-0.5">تصفية حسب موقع اللوحة</span>
+                    <span className="text-xs font-semibold text-ink-soft mt-0.5">تصفية حسب موقع اللوحة</span>
                   )}
                 </div>
-                {citiesSummaryLabel && (
-                  <span
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      clearCities();
-                    }}
-                    className="ms-auto inline-flex items-center gap-1 rounded-md bg-[#14243C] text-[#D9BB81] border border-[#D9BB81]/30 px-2 py-0.5 text-[10px] font-extrabold hover:bg-rose-600 hover:text-white hover:border-rose-600 transition-all max-w-[130px]"
-                    title="إلغاء فلتر المدينة"
-                  >
-                    <span className="truncate">{citiesSummaryLabel}</span>
-                    <X size={10} className="shrink-0" />
-                  </span>
-                )}
+
               </div>
               <div
                 className={`flex h-6.5 w-6.5 items-center justify-center rounded-md shrink-0 transition-all duration-200 ${
                   openSections.cities
                     ? 'rotate-180 text-[#14243C] bg-[#F4F1EA]'
-                    : 'text-slate-400 bg-white border border-[#EAE6DF]'
+                    : 'text-ink-soft bg-white border border-[#EAE6DF]'
                 }`}
               >
                 <ChevronDown size={14} />
               </div>
             </button>
+            {citiesSummaryLabel && (
+              <button type="button" onClick={clearCities} title="إلغاء فلتر المدينة"
+                className="flex w-full items-center justify-between gap-2 bg-navy px-3 py-2 text-start text-sm text-gold-light">
+                <span className="sr-only">إلغاء فلتر المدينة</span>
+                <span>{citiesSummaryLabel}</span>
+                <X size={16} className="shrink-0" />
+              </button>
+            )}
 
             {openSections.cities && (
               <div className="border-t border-[#EFECE6] p-3.5 space-y-2.5 bg-[#FAF9F6]/50">
                 {/* City quick search input */}
                 <div className="flex items-center gap-2 px-2.5 rounded-lg border border-[#E2DDD3] bg-white focus-within:border-[#14243C] transition-all overflow-hidden">
-                  <Search className="shrink-0 text-slate-400" size={13} />
+                  <Search className="shrink-0 text-ink-soft" size={13} />
                   <input
-                    type="text"
+                    type="text" aria-label="البحث عن مدينة"
                     placeholder="ابحث عن منطقة أو مدينة..."
                     value={citySearch}
                     onChange={(e) => setCitySearch(e.target.value)}
@@ -859,14 +840,14 @@ export function CatalogFilters({
                   {filteredCities.map((city) => {
                     const checked = isCityChecked(city.name_ar);
                     return (
-                      <label
+                      <button type="button" aria-pressed={checked}
                         key={city.id}
                         onClick={(e) => {
                           e.preventDefault();
                           toggleArrayParam('city', city.name_ar);
                           closeSection('cities');
                         }}
-                        className={`flex items-center justify-between rounded-lg p-2.5 text-xs font-bold cursor-pointer transition-all border ${
+                        className={`flex w-full items-center justify-between gap-1 rounded-lg p-2 text-sm font-bold cursor-pointer transition-all border ${
                           checked
                             ? 'bg-[#14243C]/[0.05] text-[#14243C] border-[#14243C]/40 shadow-2xs'
                             : 'bg-white hover:bg-[#FAF9F6] border-[#E6E2D8] text-slate-700'
@@ -884,7 +865,7 @@ export function CatalogFilters({
                           </span>
                           <span>{city.name_ar}</span>
                         </div>
-                      </label>
+                      </button>
                     );
                   })}
                 </div>
@@ -892,52 +873,7 @@ export function CatalogFilters({
             )}
           </div>
 
-          {/* ============================================================== */}
-          {/* SECTION 5: PLATFORM BRANDED LOGO CARD (كارت اللوجو الفاخر)    */}
-          {/* ============================================================== */}
-          <div className="mt-auto pt-3">
-            <Link
-              href="/about"
-              className="group relative flex flex-col items-center text-center rounded-xl bg-gradient-to-b from-[#14243C] to-[#0B1526] px-4 py-4 text-white border border-[#243B61] shadow-[0_10px_24px_-8px_rgba(11,21,38,0.35)] hover:border-[#D9BB81]/50 transition-all overflow-hidden"
-            >
-              {/* Top Specular Gold Line */}
-              <div className="absolute top-0 inset-x-8 h-px bg-gradient-to-r from-transparent via-[#D9BB81]/70 to-transparent" />
-              <div className="absolute -top-8 -right-8 w-24 h-24 bg-[#D9BB81]/10 rounded-full blur-xl pointer-events-none" />
-
-              {/* Brand Lockup */}
-              <div className="relative flex items-center justify-center gap-3 w-full py-1">
-                <img
-                  src="/brand/X12.svg"
-                  alt="شعار لوحة FBS"
-                  className="h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_2px_8px_rgba(217,187,129,0.25)] shrink-0"
-                />
-                <div className="h-7 w-px bg-white/15 shrink-0" />
-                <div className="flex flex-col items-start justify-center gap-1">
-                  <img
-                    src="/brand/logo.svg"
-                    alt="فارس بن سعود"
-                    className="h-5 w-auto object-contain drop-shadow"
-                  />
-                  <img
-                    src="/brand/X14.svg"
-                    alt="اللوحات المميزة"
-                    className="h-2 w-auto object-contain opacity-90"
-                  />
-                </div>
-              </div>
-
-              {/* Subtle Gold Hairline Divider */}
-              <div className="w-full h-px bg-gradient-to-r from-transparent via-white/15 to-transparent my-2.5" />
-
-              {/* Concise Platform Statement */}
-              <p className="relative text-[11px] text-[#FAF9F6] font-extrabold leading-relaxed">
-                المنصة الرائدة لمزادات اللوحات المميزة
-              </p>
-              <span className="relative text-[10px] text-[#D9BB81]/90 font-semibold mt-0.5">
-                توثيق رسمي ومزايدة آمنة ومعتمدة
-              </span>
-            </Link>
-          </div>
+          <Link href="/about" className="fbs-text-link mt-4">عن فارس بن سعود</Link>
         </div>
       </div>
     </div>

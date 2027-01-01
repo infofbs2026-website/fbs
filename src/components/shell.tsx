@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useDrawerFocus } from './use-drawer-focus';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -138,7 +139,7 @@ export function Brand({
   return (
     <Link
       href="/"
-      className={`group inline-flex items-center ${compact ? 'gap-2' : 'gap-[clamp(0.45rem,0.35rem+0.35vw,0.75rem)]'} transition-transform duration-200 active:scale-[0.98] shrink-0 ${className}`}
+      className={`group inline-flex min-h-11 items-center ${compact ? 'gap-2' : 'gap-[clamp(0.45rem,0.35rem+0.35vw,0.75rem)]'} transition-transform duration-200 active:scale-[0.98] shrink-0 ${className}`}
       aria-label="فارس بن سعود للوحات المميزة، الرئيسية"
     >
       {/* 1. X12: FBS Plate Emblem SVG */}
@@ -200,7 +201,9 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
   const settings = siteSettings ?? DEFAULT_SITE_SETTINGS;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const mobileMenuOpen = menuPath === pathname;
+  useDrawerFocus('mobile-navigation-drawer', mobileMenuOpen);
   const [user, setUser] = useState<{
     id: string;
     email: string;
@@ -252,7 +255,7 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
     if (!mobileMenuOpen && !userMenuOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (mobileMenuOpen) setMobileMenuOpen(false);
+        if (mobileMenuOpen) setMenuPath(null);
         if (userMenuOpen) setUserMenuOpen(false);
       }
     };
@@ -286,31 +289,19 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
   }, []);
 
   useEffect(() => {
-    if (pathname !== '/') {
-      setHeroRevealed(true);
-      return;
-    }
+    if (pathname !== '/') return;
 
     const onReveal = () => setHeroRevealed(true);
     window.addEventListener('fbs-hero-revealed', onReveal);
     return () => window.removeEventListener('fbs-hero-revealed', onReveal);
   }, [pathname]);
 
-  // Close mobile drawer on route change
   useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
-
-  // Prevent background scroll when mobile drawer is open
-  useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
+    if (!mobileMenuOpen) return;
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const close = () => setMenuPath(null);
+    desktop.addEventListener('change', close);
+    return () => desktop.removeEventListener('change', close);
   }, [mobileMenuOpen]);
 
   const isAuthPage =
@@ -346,10 +337,10 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
         }`}
       >
         {hasAnnouncement && (
-          <div className="border-b border-[#D9BB81]/30 bg-gradient-to-r from-[#0a1428] via-[#132445] to-[#0a1428] px-4 py-1.5 text-center text-[11px] sm:text-xs font-bold text-[#E6C98F]">
+          <div className="border-b border-[#D9BB81]/30 bg-gradient-to-r from-[#0a1428] via-[#132445] to-[#0a1428] px-4 text-center text-sm font-bold text-[#E6C98F]">
             <Link
               href={settings.announcementHref || '/auctions'}
-              className="inline-flex items-center justify-center gap-2 hover:text-white transition-colors"
+              className="inline-flex min-h-11 items-center justify-center gap-2 hover:text-white transition-colors"
             >
               <Crown size={13} className="text-[#D9BB81] shrink-0" />
               <span>{settings.announcementText}</span>
@@ -358,12 +349,12 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
           </div>
         )}
 
-        <div className="container-fbs flex h-[clamp(3.75rem,3.25rem+1.25vw,5rem)] items-center justify-between gap-[clamp(0.75rem,1.5vw,2rem)]">
+        <div className="fbs-frame flex h-[clamp(3.75rem,3.25rem+1.25vw,5rem)] items-center justify-between gap-[clamp(0.75rem,1.5vw,2rem)]">
           {/* Brand Logo */}
           <Brand />
 
           {/* Clean Centered Desktop Navigation */}
-          <nav aria-label="التنقل الرئيسي" className="hidden items-center gap-[clamp(0.85rem,0.4rem+1vw,1.6rem)] lg:flex">
+          <nav aria-label="التنقل الرئيسي" className="hidden items-center gap-1 lg:flex xl:gap-4">
             {primaryNav.map((item) => {
               const isActive = item.href === '/' ? pathname === '/' : pathname === item.href || pathname.startsWith(item.href);
               const IconComponent = item.icon;
@@ -371,12 +362,13 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group relative flex items-center gap-2 py-1.5 px-[clamp(0.35rem,0.45vw,0.625rem)] text-[clamp(0.8125rem,0.75rem+0.2vw,0.9375rem)] font-semibold transition-all duration-200 rounded-lg hover:bg-white/[0.04] ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`group relative flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap px-1 text-sm xl:px-2 font-semibold transition-all duration-200 rounded-lg hover:bg-white/[0.04] ${
                     isActive ? 'text-gold font-bold' : 'text-slate-200 hover:text-gold'
                   }`}
                 >
                   <span
-                    className={`flex items-center justify-center transition-all duration-200 group-hover:scale-115 shrink-0 ${
+                    className={`hidden xl:flex items-center justify-center transition-all duration-200 group-hover:scale-115 shrink-0 ${
                       isActive
                         ? 'text-gold filter drop-shadow-[0_0_8px_rgba(217,184,127,0.55)]'
                         : 'text-slate-400 group-hover:text-gold'
@@ -402,7 +394,7 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
               href="/plates/search"
               aria-label="البحث عن لوحة"
               title="البحث عن لوحة"
-              className="flex h-[clamp(2.25rem,2rem+0.5vw,2.5rem)] w-[clamp(2.25rem,2rem+0.5vw,2.5rem)] items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 backdrop-blur-md transition-all hover:border-gold/50 hover:bg-gold/15 hover:text-gold active:scale-[0.98] shrink-0"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 backdrop-blur-md transition-all hover:border-gold/50 hover:bg-gold/15 hover:text-gold active:scale-[0.98] shrink-0"
             >
               <Search size={16} />
             </Link>
@@ -410,7 +402,7 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
             {/* Concierge Plate Listing CTA - Visible from sm upwards */}
             <Link
               href="/sell-your-plate"
-              className="group hidden sm:inline-flex h-[clamp(2.25rem,2rem+0.5vw,2.5rem)] items-center gap-[clamp(0.35rem,0.25rem+0.2vw,0.625rem)] rounded-full border border-gold/40 bg-gold/10 ps-1.5 pe-[clamp(0.65rem,0.5rem+0.4vw,1rem)] text-[clamp(0.6875rem,0.65rem+0.12vw,0.75rem)] font-bold text-gold-light backdrop-blur-md transition-all duration-200 hover:border-gold hover:bg-gold/20 hover:text-white hover:shadow-[0_0_15px_rgba(217,184,127,0.25)] active:scale-[0.98] shrink-0"
+              className="group hidden sm:inline-flex h-11 items-center gap-[clamp(0.35rem,0.25rem+0.2vw,0.625rem)] rounded-full border border-gold/40 bg-gold/10 ps-1.5 pe-[clamp(0.65rem,0.5rem+0.4vw,1rem)] text-sm font-bold text-gold-light backdrop-blur-md transition-all duration-200 hover:border-gold hover:bg-gold/20 hover:text-white hover:shadow-[0_0_15px_rgba(217,184,127,0.25)] active:scale-[0.98] shrink-0"
             >
               <span className="flex h-[clamp(1.5rem,1.4rem+0.2vw,1.75rem)] w-[clamp(1.5rem,1.4rem+0.2vw,1.75rem)] items-center justify-center rounded-full bg-gradient-to-tr from-[#141d33] to-[#0a1020] border border-gold/40 text-gold shadow-xs group-hover:border-gold group-hover:shadow-[0_0_8px_rgba(217,184,127,0.4)] transition-all shrink-0">
                 <PlusCircle size={13} />
@@ -426,7 +418,7 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   aria-expanded={userMenuOpen}
                   aria-haspopup="menu"
-                  className="group flex h-[clamp(2.25rem,2rem+0.5vw,2.5rem)] items-center gap-[clamp(0.35rem,0.25rem+0.2vw,0.5rem)] rounded-full border border-gold/50 bg-[#0d1629]/90 ps-1.5 pe-[clamp(0.625rem,0.5rem+0.3vw,0.75rem)] text-[clamp(0.6875rem,0.65rem+0.12vw,0.75rem)] font-bold text-gold-light backdrop-blur-md transition-all duration-200 hover:border-gold hover:bg-gold/15 hover:text-white hover:shadow-[0_0_20px_rgba(217,184,127,0.35)] active:scale-[0.98] cursor-pointer shrink-0"
+                  className="group flex h-11 items-center gap-[clamp(0.35rem,0.25rem+0.2vw,0.5rem)] rounded-full border border-gold/50 bg-[#0d1629]/90 ps-1.5 pe-[clamp(0.625rem,0.5rem+0.3vw,0.75rem)] text-sm font-bold text-gold-light backdrop-blur-md transition-all duration-200 hover:border-gold hover:bg-gold/15 hover:text-white hover:shadow-[0_0_20px_rgba(217,184,127,0.35)] active:scale-[0.98] cursor-pointer shrink-0"
                   title={`حسابك: ${user.displayName || user.email}`}
                 >
                   <span className="flex h-[clamp(1.5rem,1.4rem+0.2vw,1.75rem)] w-[clamp(1.5rem,1.4rem+0.2vw,1.75rem)] items-center justify-center rounded-full bg-gradient-to-tr from-[#9e7838] via-[#e6c587] to-[#d9b87f] text-navy font-black text-xs shadow-sm ring-1 ring-gold/60 shrink-0">
@@ -459,12 +451,12 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                           <div className="truncate text-xs font-black text-white">
                             {user.displayName || 'عضو النخبة'}
                           </div>
-                          <div className="truncate text-[11px] text-slate-400 font-medium" dir="ltr">
+                          <div className="truncate text-xs text-slate-400 font-medium" dir="ltr">
                             {user.email}
                           </div>
                         </div>
                       </div>
-                      <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400">
+                      <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-400">
                         <ShieldCheck size={11} />
                         <span>{user.isAdmin ? 'الإدارة التنفيذية · FBS' : 'عضو موثق · صالة النخبة'}</span>
                       </div>
@@ -537,7 +529,7 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
             ) : (
               <Link
                 href="/login"
-                className="group hidden sm:inline-flex h-[clamp(2.25rem,2rem+0.5vw,2.5rem)] items-center gap-[clamp(0.35rem,0.25rem+0.2vw,0.625rem)] rounded-full border border-gold/40 bg-gold/10 ps-1.5 pe-[clamp(0.65rem,0.5rem+0.4vw,1rem)] text-[clamp(0.6875rem,0.65rem+0.12vw,0.75rem)] font-bold text-gold-light backdrop-blur-md transition-all duration-200 hover:border-gold hover:bg-gold/20 hover:text-white hover:shadow-[0_0_15px_rgba(217,184,127,0.25)] active:scale-[0.98] shrink-0"
+                className="group hidden sm:inline-flex h-11 items-center gap-[clamp(0.35rem,0.25rem+0.2vw,0.625rem)] rounded-full border border-gold/40 bg-gold/10 ps-1.5 pe-[clamp(0.65rem,0.5rem+0.4vw,1rem)] text-sm font-bold text-gold-light backdrop-blur-md transition-all duration-200 hover:border-gold hover:bg-gold/20 hover:text-white hover:shadow-[0_0_15px_rgba(217,184,127,0.25)] active:scale-[0.98] shrink-0"
                 title="تسجيل الدخول إلى حسابك"
               >
                 <span className="flex h-[clamp(1.5rem,1.4rem+0.2vw,1.75rem)] w-[clamp(1.5rem,1.4rem+0.2vw,1.75rem)] items-center justify-center rounded-full bg-gradient-to-tr from-[#141d33] to-[#0a1020] border border-gold/40 text-gold shadow-xs group-hover:border-gold group-hover:shadow-[0_0_8px_rgba(217,184,127,0.4)] transition-all shrink-0">
@@ -550,11 +542,11 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
             {/* Mobile Navigation Toggle Button */}
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(true)}
+              onClick={() => setMenuPath(pathname)}
               aria-label="فتح القائمة الرئيسية"
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-navigation-drawer"
-              className="flex h-[clamp(2.25rem,2rem+0.5vw,2.5rem)] w-[clamp(2.25rem,2rem+0.5vw,2.5rem)] items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-gold/40 hover:text-gold lg:hidden active:scale-95 shrink-0"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-200 transition-colors hover:border-gold/40 hover:text-gold lg:hidden active:scale-95 shrink-0"
             >
               <Menu size={18} />
             </button>
@@ -574,7 +566,7 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
           {/* Backdrop Overlay */}
           <div
             className="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"
-            onClick={() => setMobileMenuOpen(false)}
+            onClick={() => setMenuPath(null)}
             aria-hidden="true"
           />
 
@@ -591,9 +583,9 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                 <Brand />
                 <button
                   type="button"
-                  onClick={() => setMobileMenuOpen(false)}
+                  onClick={() => setMenuPath(null)}
                   aria-label="إغلاق القائمة"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 hover:text-white hover:border-gold/40 transition-colors active:scale-90 shrink-0"
+                  className="flex size-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 hover:text-white hover:border-gold/40 transition-colors active:scale-90 shrink-0"
                 >
                   <X size={18} />
                 </button>
@@ -608,7 +600,8 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                     <Link
                       key={item.href}
                       href={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => setMenuPath(null)}
                       className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-[clamp(0.875rem,0.825rem+0.2vw,0.9375rem)] font-bold transition-all duration-200 ${
                         isActive
                           ? 'bg-gold/15 text-gold border border-gold/30 shadow-xs'
@@ -636,8 +629,8 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
             <div className="mt-6 pt-5 border-t border-white/10 space-y-3">
               <Link
                 href="/sell-your-plate"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-gold via-gold-light to-gold-dark text-navy font-black py-[clamp(0.65rem,1.5vh,0.8rem)] text-[clamp(0.8125rem,0.78rem+0.15vw,0.875rem)] shadow-md shadow-gold/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                onClick={() => setMenuPath(null)}
+                className="flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-gold via-gold-light to-gold-dark text-navy font-black py-[clamp(0.65rem,1.5vh,0.8rem)] text-sm shadow-md shadow-gold/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
               >
                 <PlusCircle size={16} />
                 <span>اعرض لوحتك الآن</span>
@@ -651,14 +644,14 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                     </span>
                     <div className="min-w-0">
                       <div className="truncate text-xs font-black text-white">{user.displayName || 'عضو النخبة'}</div>
-                      <div className="truncate text-[10px] text-slate-400" dir="ltr">{user.email}</div>
+                      <div className="truncate text-xs text-slate-400" dir="ltr">{user.email}</div>
                     </div>
                   </div>
 
                   {user.isAdmin && (
                     <Link
                       href="/fbs-console"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={() => setMenuPath(null)}
                       className="flex items-center justify-center gap-1.5 rounded-xl border border-gold/50 bg-gold/20 py-2 text-xs font-black text-gold-light hover:bg-gold/30 transition-colors"
                     >
                       <Crown size={14} className="text-gold" />
@@ -669,7 +662,7 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                   <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/10 text-xs font-bold">
                     <Link
                       href="/account"
-                      onClick={() => setMobileMenuOpen(false)}
+                      onClick={() => setMenuPath(null)}
                       className="flex items-center justify-center gap-1.5 rounded-xl border border-gold/40 bg-gold/15 py-2 text-gold-light hover:bg-gold/25 transition-colors"
                     >
                       <LayoutDashboard size={14} />
@@ -688,8 +681,8 @@ export function Header({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
               ) : (
                 <Link
                   href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-2 w-full rounded-xl border border-gold/40 bg-gold/10 py-[clamp(0.65rem,1.5vh,0.8rem)] text-[clamp(0.8125rem,0.78rem+0.15vw,0.875rem)] font-bold text-gold-light hover:text-white hover:border-gold transition-all"
+                  onClick={() => setMenuPath(null)}
+                  className="flex items-center justify-center gap-2 w-full rounded-xl border border-gold/40 bg-gold/10 py-[clamp(0.65rem,1.5vh,0.8rem)] text-sm font-bold text-gold-light hover:text-white hover:border-gold transition-all"
                 >
                   <UserRound size={16} className="text-gold" />
                   <span>تسجيل الدخول</span>
@@ -730,24 +723,24 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D9BB81]/50 to-transparent pointer-events-none" />
 
       {/* Main Fluid Framed Container (~13.5vw side-whitespace on PC) */}
-      <div className="w-[min(calc(100%-2.5rem),76rem)] lg:w-[min(73vw,76rem)] mx-auto relative z-10 pt-8 sm:pt-10 pb-5 sm:pb-6 antialiased">
+      <div className="fbs-frame relative z-10 pt-8 sm:pt-10 pb-5 sm:pb-6 antialiased">
         {/* Main Navigation & Links Grid (4-Column Layout with Balanced Compact Spacing) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-6 md:gap-8 pb-5 sm:pb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1fr] gap-4 xl:gap-8 pb-5 sm:pb-6">
           {/* Column 1: Brand & Executive Summary */}
           <div className="space-y-2.5">
             <Brand compact />
-            <p className="text-[max(0.72rem,11px)] leading-[1.65] text-slate-300/85 font-normal max-w-[17rem]">
+            <p className="text-sm leading-[1.65] text-slate-300/85 font-normal max-w-[17rem]">
               {settings.footerSummary || DEFAULT_SITE_SETTINGS.footerSummary}
             </p>
           </div>
 
           {/* Column 2: عالم المزادات */}
           <div>
-            <h3 className="mb-2.5 sm:mb-3 text-[max(0.75rem,11.5px)] font-semibold text-gold-light flex items-center gap-2">
+            <h3 className="mb-2.5 sm:mb-3 pf-type-h3 font-semibold text-gold-light flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-gold inline-block shrink-0" />
               عالم المزادات
             </h3>
-            <ul className="space-y-1.5 sm:space-y-2 text-[max(0.72rem,11px)] font-normal">
+            <ul className="text-sm font-normal">
               {[
                 { label: 'سوق اللوحات المميزة', href: '/plates' },
                 { label: 'دليل وخطوات المشاركة', href: '/how-it-works' },
@@ -756,7 +749,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                 <li key={idx}>
                   <Link
                     href={item.href}
-                    className="group inline-flex items-center gap-1.5 text-slate-300/90 font-normal transition-colors duration-200 hover:text-white whitespace-nowrap"
+                    className="group inline-flex min-h-11 items-center gap-2 text-slate-300 transition-colors hover:text-white"
                   >
                     <ChevronLeft
                       size={11}
@@ -771,11 +764,11 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
 
           {/* Column 3: اللوائح والسياسات */}
           <div>
-            <h3 className="mb-2.5 sm:mb-3 text-[max(0.75rem,11.5px)] font-semibold text-gold-light flex items-center gap-2">
+            <h3 className="mb-2.5 sm:mb-3 pf-type-h3 font-semibold text-gold-light flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-gold inline-block shrink-0" />
               اللوائح والسياسات
             </h3>
-            <ul className="space-y-1.5 sm:space-y-2 text-[max(0.72rem,11px)] font-normal">
+            <ul className="text-sm font-normal">
               {[
                 { label: 'الشروط والأحكام العامة', href: '/terms' },
                 { label: 'سياسة الخصوصية والسرية', href: '/privacy' },
@@ -784,7 +777,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                 <li key={idx}>
                   <Link
                     href={item.href}
-                    className="group inline-flex items-center gap-1.5 text-slate-300/90 font-normal transition-colors duration-200 hover:text-white whitespace-nowrap"
+                    className="group inline-flex min-h-11 items-center gap-2 text-slate-300 transition-colors hover:text-white"
                   >
                     <ChevronLeft
                       size={11}
@@ -799,15 +792,15 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
 
           {/* Column 4: المساعدة والدعم */}
           <div>
-            <h3 className="mb-2.5 sm:mb-3 text-[max(0.75rem,11.5px)] font-semibold text-gold-light flex items-center gap-2">
+            <h3 className="mb-2.5 sm:mb-3 pf-type-h3 font-semibold text-gold-light flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-gold inline-block shrink-0" />
               المساعدة والدعم
             </h3>
-            <ul className="space-y-1.5 sm:space-y-2 text-[max(0.72rem,11px)] font-normal">
+            <ul className="text-sm font-normal">
               {[
                 { label: 'مركز الأسئلة الشائعة', href: '/faq' },
                 { label: 'تواصل مع الإدارة التنفيذية', href: '/contact' },
-                { label: 'طلب استشارة كونسيرج خاصة', href: waHref, external: true }
+                { label: 'استشارة عبر واتساب', href: waHref, external: true }
               ].map((item, idx) => (
                 <li key={idx}>
                   {item.external ? (
@@ -815,7 +808,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group inline-flex items-center gap-1.5 text-slate-300/90 font-normal transition-colors duration-200 hover:text-white whitespace-nowrap"
+                      className="group inline-flex min-h-11 items-center gap-2 text-slate-300 transition-colors hover:text-white"
                     >
                       <ChevronLeft
                         size={11}
@@ -826,7 +819,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                   ) : (
                     <Link
                       href={item.href}
-                      className="group inline-flex items-center gap-1.5 text-slate-300/90 font-normal transition-colors duration-200 hover:text-white whitespace-nowrap"
+                      className="group inline-flex min-h-11 items-center gap-2 text-slate-300 transition-colors hover:text-white"
                     >
                       <ChevronLeft
                         size={11}
@@ -848,13 +841,13 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 transition-all duration-200 hover:border-gold/50 hover:bg-gold/10"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 transition-all duration-200 hover:border-gold/50 hover:bg-gold/10"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold/15 text-gold shrink-0">
                 <Phone size={11} />
               </span>
-              <span className="text-[11px] font-normal text-slate-400">الخط الساخن:</span>
-              <span className="font-norwester text-[0.8125rem] font-semibold tracking-wider text-white group-hover:text-gold transition-colors" dir="ltr">
+              <span className="text-xs font-normal text-slate-400">الخط الساخن:</span>
+              <span className="font-norwester text-sm font-semibold tracking-wider text-white group-hover:text-gold transition-colors" dir="ltr">
                 {settings.phoneDisplay || DEFAULT_SITE_SETTINGS.phoneDisplay}
               </span>
             </a>
@@ -863,8 +856,8 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold/15 text-gold shrink-0">
                 <MapPin size={11} />
               </span>
-              <span className="text-[11px] font-normal text-slate-400">المقر الرئيسي:</span>
-              <span className="text-[0.72rem] font-medium text-white">{settings.addressAr || DEFAULT_SITE_SETTINGS.addressAr}</span>
+              <span className="text-xs font-normal text-slate-400">المقر الرئيسي:</span>
+              <span className="text-sm font-medium text-white">{settings.addressAr || DEFAULT_SITE_SETTINGS.addressAr}</span>
             </div>
           </div>
 
@@ -876,7 +869,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="X"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_4px_10px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-gold/15 hover:text-gold-light hover:shadow-[0_6px_16px_rgba(217,187,129,0.18)] active:scale-95"
+                className="flex size-11 items-center justify-center rounded-xl border border-gold/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_4px_10px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-gold/15 hover:text-gold-light hover:shadow-[0_6px_16px_rgba(217,187,129,0.18)] active:scale-95"
               >
                 <svg className="h-[16px] w-[16px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
@@ -889,7 +882,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_4px_10px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-gold/15 hover:text-gold-light hover:shadow-[0_6px_16px_rgba(217,187,129,0.18)] active:scale-95"
+                className="flex size-11 items-center justify-center rounded-xl border border-gold/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_4px_10px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-gold/15 hover:text-gold-light hover:shadow-[0_6px_16px_rgba(217,187,129,0.18)] active:scale-95"
               >
                 <svg className="h-[17px] w-[17px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect width="20" height="20" x="2" y="2" rx="5.5" ry="5.5"/>
@@ -904,7 +897,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Snapchat"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_4px_10px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-gold/15 hover:text-gold-light hover:shadow-[0_6px_16px_rgba(217,187,129,0.18)] active:scale-95"
+                className="flex size-11 items-center justify-center rounded-xl border border-gold/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_4px_10px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-gold/15 hover:text-gold-light hover:shadow-[0_6px_16px_rgba(217,187,129,0.18)] active:scale-95"
               >
                 <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M12 3c-3.1 0-5.2 2.25-5.2 5.2 0 .85.18 1.68.38 2.24-.52.28-1.08.35-1.56.25-.44-.1-.85.18-.85.62 0 .52.52.86 1.08 1.04.58.18.92.42.84.88-.25 1.38-1.38 2.34-2.82 2.86-.38.14-.55.52-.36.86.24.44.82.78 1.62.92.34.06.56.28.68.58.16.42.54.68 1.02.58.78-.16 1.54.02 2.28.38.78.38 1.82.58 2.89.58s2.11-.2 2.89-.58c.74-.36 1.5-.54 2.28-.38.48.1.86-.16 1.02-.58.12-.3.34-.52.68-.58.8-.14 1.38-.48 1.62-.92.19-.34.02-.72-.36-.86-1.44-.52-2.57-1.48-2.82-2.86-.08-.46.26-.7.84-.88.56-.18 1.08-.52 1.08-1.04 0-.44-.41-.72-.85-.62-.48.1-1.04.03-1.56-.25.2-.56.38-1.39.38-2.24C17.2 5.25 15.1 3 12 3z" fill="currentColor" fillOpacity="0.14"/>
@@ -917,7 +910,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="TikTok"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_4px_10px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-gold/15 hover:text-gold-light hover:shadow-[0_6px_16px_rgba(217,187,129,0.18)] active:scale-95"
+                className="flex size-11 items-center justify-center rounded-xl border border-gold/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_4px_10px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-gold/15 hover:text-gold-light hover:shadow-[0_6px_16px_rgba(217,187,129,0.18)] active:scale-95"
               >
                 <svg className="h-[17px] w-[17px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.29 0 .58.04.85.12V9.4a6.33 6.33 0 0 0-.85-.06A6.34 6.34 0 0 0 3.1 15.68a6.34 6.34 0 0 0 10.74 4.49 6.27 6.27 0 0 0 1.94-4.5V8.87a8.28 8.28 0 0 0 5.25 1.83V7.27a4.82 4.82 0 0 1-1.44-.58z"/>
@@ -930,7 +923,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="YouTube"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-gold/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_4px_10px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-gold/15 hover:text-gold-light hover:shadow-[0_6px_16px_rgba(217,187,129,0.18)] active:scale-95"
+                className="flex size-11 items-center justify-center rounded-xl border border-gold/25 bg-gradient-to-b from-white/[0.09] to-white/[0.03] text-slate-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_4px_10px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/70 hover:bg-gold/15 hover:text-gold-light hover:shadow-[0_6px_16px_rgba(217,187,129,0.18)] active:scale-95"
               >
                 <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
@@ -943,7 +936,7 @@ export function Footer({ siteSettings }: { siteSettings?: SiteSettings } = {}) {
 
       {/* Centered Legal Copyright Bar (With Mobile Floating Action Clearance) */}
       <div className="border-t border-white/10 bg-[#040914]/90 backdrop-blur-md pt-3.5 pb-[clamp(4.75rem,10dvh,6rem)] md:py-3 text-center px-4 antialiased">
-        <p className="w-[min(calc(100%-2rem),76rem)] lg:w-[min(73vw,76rem)] mx-auto text-[11px] text-slate-400/90 font-normal leading-relaxed">
+        <p className="fbs-frame text-xs text-slate-400/90 font-normal leading-relaxed">
           © {new Date().getFullYear()} {settings.siteName || 'فارس بن سعود للوحات المميزة'} (FBS) • س.ت: {settings.crNumber || '1010884920'} • جميع الحقوق محفوظة
         </p>
       </div>

@@ -217,21 +217,20 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
         {multiple && (
           <button
             type="button"
-            className="inline-flex min-h-[44px] items-center gap-2 text-[14px] font-medium text-slate-200 hover:text-gold-light motion-reduce:hidden"
+            className="ms-auto inline-flex size-11 items-center justify-center text-slate-200 hover:text-gold-light motion-reduce:hidden"
             onClick={() => setManualPause(value => !value)}
             aria-label={manualPause ? 'استئناف عرض المزادات' : 'إيقاف عرض المزادات مؤقتًا'}
           >
             {manualPause ? <Play size={14} /> : <Pause size={14} />}
-            {manualPause ? 'استئناف' : 'إيقاف مؤقت'}
           </button>
         )}
         {multiple && (
           <button
             type="button"
-            className="hidden min-h-[44px] items-center gap-2 text-[14px] text-gold-light motion-reduce:inline-flex"
+            className="inline-flex size-11 items-center justify-center text-gold-light hover:text-white motion-reduce:w-auto" aria-label="المزاد التالي"
             onClick={() => setSelectedId(queue[1].auction.id)}
           >
-            المزاد التالي <ArrowLeft size={16} />
+            <span className="hidden motion-reduce:inline">المزاد التالي</span> <ArrowLeft size={16} />
           </button>
         )}
       </div>
@@ -247,7 +246,7 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
         />
       </div>
 
-      <div className={`hero-bid-details my-4 grid items-center gap-2 rounded-xl bg-white/[0.04] py-2 text-center ${ended || amount.length > 11 ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(132px,1.1fr)]'}`}>
+      <div className={`hero-bid-details my-4 grid items-center gap-2 rounded-xl bg-white/[0.04] py-2 text-center ${amount.length > 11 ? 'grid-cols-1' : 'grid-cols-[minmax(0,1fr)_minmax(132px,1.1fr)]'}`}>
         <div className="min-w-0">
           <p className="text-[12px] font-semibold text-slate-200">{auction.bidCount ? (ended ? 'آخر مزايدة' : 'أعلى مزايدة') : 'سعر البداية'}</p>
           <div className={`mt-1 flex items-center justify-center gap-1 font-norwester tabular-nums transition-colors ${amount.length > 8 ? 'text-[16px]' : 'text-[20px]'} ${flashId === auction.id ? 'text-gold' : 'text-white'}`}>
@@ -255,7 +254,12 @@ export function HeroAuctionCard({ initialPlate, allLivePlates, pastAuctions, asO
             <SarSymbol ariaHidden={false} className="size-4 shrink-0 text-gold" />
           </div>
         </div>
-        {!ended && (
+        {ended ? (
+          <div className={amount.length > 11 ? '' : 'border-s border-white/20 ps-2'}>
+            <p className="text-xs font-semibold text-slate-200">عدد المزايدات</p>
+            <bdi dir="ltr" className="mt-1 block font-norwester text-xl">{auction.bidCount.toLocaleString('en-US')}</bdi>
+          </div>
+        ) : (
           <div className={amount.length > 11 ? '' : 'border-s border-white/20 ps-2'}>
             <p className="text-[12px] font-semibold text-slate-200">الوقت المتبقي</p>
             <div className="mt-1 grid grid-cols-4" dir="ltr" role="timer">

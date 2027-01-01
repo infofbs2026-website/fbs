@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Store } from 'lucide-react';
@@ -42,6 +43,42 @@ function WhatsAppIcon() {
 
 export function FloatingSiteActions({ whatsappNumber }: { whatsappNumber?: string }) {
   const pathname = usePathname();
+  const actions = useRef<HTMLElement>(null);
+
+  // Keep the shortcuts out of the way of small screens' browsing controls.
+  useEffect(() => {
+    const bar = actions.current;
+    if (!bar) return;
+    const media = window.matchMedia('(max-width: 1023px)');
+    const links = Array.from(bar.querySelectorAll('a'));
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      for (const link of links) {
+        const { left, top, width, height } = link.getBoundingClientRect();
+        const blocked = media.matches && [0.2, 0.5, 0.8].some(fraction =>
+          document.elementsFromPoint(left + width / 2, top + height * fraction)
+            .some(el => !bar.contains(el) && el.matches('button, input, select, a, summary, h1, h2, h3'))
+        );
+        link.style.visibility = blocked && link !== document.activeElement ? 'hidden' : '';
+      }
+    };
+    const schedule = () => { if (!frame && media.matches) frame = requestAnimationFrame(measure); };
+    const resize = new ResizeObserver(schedule);
+    resize.observe(document.body);
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    media.addEventListener('change', measure);
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener('scroll', schedule);
+      media.removeEventListener('change', measure);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [pathname]);
+
   if (!pathname || HIDDEN_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
     return null;
   }
@@ -50,7 +87,7 @@ export function FloatingSiteActions({ whatsappNumber }: { whatsappNumber?: strin
   const whatsappUrl = `https://wa.me/${cleanWa}`;
 
   return (
-    <nav className={styles.actions} aria-label="روابط سريعة">
+    <nav ref={actions} className={styles.actions} aria-label="روابط سريعة">
       <a
         className={`${styles.action} ${styles.whatsapp}`}
         href={whatsappUrl}

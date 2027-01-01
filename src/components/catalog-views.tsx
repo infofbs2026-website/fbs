@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useTransition, useMemo } from 'react';
+import { useDrawerFocus } from './use-drawer-focus';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -262,8 +263,8 @@ export function PlateCardWide({
 
           <p className="pf-type-micro text-[#64748B] font-medium mt-2">
             {isStore
-              ? 'لوحة متاحة للشراء الفوري المباشر مع نقل الملكية عبر منصة أبشر.'
-              : 'لوحة معتمدة رسمياً ومسجلة في قواعد بيانات المرور السعودي.'}
+              ? 'بيع مباشر بالسعر المعروض'
+              : 'راجع تفاصيل اللوحة وشروط المشاركة في المزاد'}
           </p>
         </div>
       </div>
@@ -317,7 +318,7 @@ export function PlateCardWide({
             <button
               type="button"
               onClick={() => onBuyNow?.(plate)}
-              className="group/btn min-h-9 sm:min-h-[38px] py-2 px-4 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white pf-type-micro font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5"
+              className="group/btn min-h-11 py-2 px-4 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white text-sm font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5"
             >
               <ShoppingBag size={13} className="text-[#D9BB81] shrink-0" />
               <span>شراء</span>
@@ -330,7 +331,7 @@ export function PlateCardWide({
           <div className="flex flex-wrap items-center xl:items-end justify-between w-full sm:w-auto xl:w-full gap-2">
             <div>
               <span className="pf-type-micro font-semibold text-[#64748B] block text-start xl:text-end mb-0.5">
-                {plate.auction ? 'المزايدة الحالية' : 'السعر المطلوب'}
+                {plate.auction ? 'سعر المزاد' : 'السعر المطلوب'}
               </span>
               <div className="flex items-baseline gap-1 text-[#14243C] justify-start xl:justify-end" dir="rtl">
                 <span className="tabular-nums tracking-tight font-norwester text-xl sm:text-2xl font-black text-[#14243C] leading-none" dir="ltr">
@@ -353,10 +354,10 @@ export function PlateCardWide({
             <SharePlateButton slug={plate.slug} plateLabel={plateLabel} size="md" />
             <Link
               href={`/plates/${plate.slug}`}
-              className="group/btn flex-1 sm:min-w-[185px] min-h-9 sm:min-h-[38px] py-2 px-4 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white pf-type-micro font-bold shadow-2xs hover:shadow-xs active:scale-[0.99] transition-all flex items-center justify-center gap-1.5"
+              className="group/btn flex-1 sm:min-w-[185px] min-h-11 py-2 px-4 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white text-sm font-bold shadow-2xs hover:shadow-xs active:scale-[0.99] transition-all flex items-center justify-center gap-1.5"
             >
               <Gavel size={13} className="text-[#D9BB81] shrink-0 transition-transform duration-200 group-hover/btn:-rotate-12" />
-              <span>{plate.auction ? 'دخول المزاد والمزايدة' : 'تفاصيل اللوحة والشراء'}</span>
+              <span>{isLive ? 'دخول المزاد' : plate.auction ? 'تفاصيل المزاد' : 'تفاصيل اللوحة'}</span>
               <ArrowLeft size={13} className="text-[#D9BB81] shrink-0 transition-transform duration-200 group-hover/btn:-translate-x-1" />
             </Link>
           </div>
@@ -402,7 +403,7 @@ export function PlateTableView({
               <div className="py-4 px-4 text-start">لوحة المركبة</div>
               <div className="py-4 px-3 text-start">نوع اللوحة</div>
               <div className="py-4 px-3 text-start">{isStore ? 'التوثيق' : 'حالة المزاد'}</div>
-              <div className="py-4 px-3 text-start">{isStore ? 'السعر المطلوب' : 'المزايدة الحالية'}</div>
+              <div className="py-4 px-3 text-start">{isStore ? 'السعر المطلوب' : 'سعر المزاد'}</div>
               <div className="py-4 px-2 text-center">{isStore ? 'حفظ ومشاركة' : 'المزايدات'}</div>
               <div className="py-4 px-3 text-center">الإجراء</div>
             </div>
@@ -579,7 +580,7 @@ export function PlateTableView({
                               href={`/plates/${plate.slug}`}
                               className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#070e1c] to-navy text-white hover:text-gold-light px-3 py-2 pf-type-micro font-black border border-[#0c162d]/40 hover:border-[#0c162d] shadow-2xs hover:shadow-xs transition-all active:scale-95 whitespace-nowrap"
                             >
-                              <span>دخول المزاد</span>
+                              <span>{isLive ? 'دخول المزاد' : 'التفاصيل'}</span>
                               <ArrowLeft size={12} strokeWidth={2.5} className="shrink-0" />
                             </Link>
                           </div>
@@ -601,7 +602,7 @@ export function PlateTableView({
           <span>المعروض بالجدول: <strong className="text-navy font-norwester">{plates.length}</strong> لوحة</span>
         </span>
         <span className="pf-type-micro text-slate-400 font-medium">
-          {isStore ? 'متجر اللوحات المميزة للبيع المباشر' : 'سجل المزادات الرسمي المعتمد'}
+          {isStore ? 'متجر اللوحات المميزة للبيع المباشر' : 'سجل المزادات'}
         </span>
       </div>
     </div>
@@ -612,7 +613,7 @@ export function PlateTableView({
  * 3. Main Catalog View Stage: Full-Width Stage Ribbon & 3-Mode View Switcher
  */
 export function CatalogStage({
-  plates,
+  plates: inventory,
   total,
   page,
   pageSize,
@@ -629,14 +630,43 @@ export function CatalogStage({
   const [, startTransition] = useTransition();
   const isStore = mode === 'store';
 
+  // Keep stale LIVE rows readable without offering a bidding action after expiry.
+  // Only the display changes. The server still owns the auction state.
+  const [asOf, setAsOf] = useState<number | null>(null);
+  useEffect(() => {
+    if (isStore) return;
+    const deadlines = inventory.flatMap(({ auction }) =>
+      auction?.status === 'LIVE' ? [Date.parse(auction.endsAt)] : []
+    );
+    if (!deadlines.length) return;
+    let timeout: number;
+    const refresh = () => {
+      const now = Date.now();
+      setAsOf(now);
+      const next = Math.min(...deadlines.filter(end => end > now));
+      if (Number.isFinite(next)) timeout = window.setTimeout(refresh, Math.min(next - now, 2147483647));
+    };
+    timeout = window.setTimeout(refresh, 0);
+    return () => window.clearTimeout(timeout);
+  }, [inventory, isStore]);
+  const plates = useMemo(() => isStore || asOf === null ? inventory : inventory.map(plate =>
+    plate.auction?.status === 'LIVE' && Date.parse(plate.auction.endsAt) <= asOf
+      ? { ...plate, auction: { ...plate.auction, status: 'ENDED' } }
+      : plate
+  ), [inventory, isStore, asOf]);
+
   // Normalize view mode from URL query param ('table' | 'wide' | 'grid')
   const rawView = searchParams.get('view');
   const urlMode: ViewMode =
     rawView === 'table' ? 'table' : rawView === 'wide' ? 'wide' : 'grid';
 
   // Local state for instant zero-latency UI response
-  const [viewMode, setViewMode] = useState<ViewMode>(urlMode);
-  const [searchQ, setSearchQ] = useState<string>(clean.q || '');
+  const [viewMode, setViewMode] = React.useOptimistic(urlMode);
+  const queryText = searchParams.get('q') || '';
+  const [searchDraft, setSearchDraft] = useState({ queryText, value: queryText });
+  if (searchDraft.queryText !== queryText) setSearchDraft({ queryText, value: queryText });
+  const searchQ = searchDraft.value;
+  const setSearchQ = (value: string) => setSearchDraft({ queryText, value });
   const [isFiltersOpen, setIsFiltersOpen] = useState<boolean>(false);
 
   const activeFilterCount = useMemo(() => {
@@ -666,14 +696,22 @@ export function CatalogStage({
 
   useEffect(() => {
     if (!isStore) return;
-    try {
-      const savedWish = localStorage.getItem('fbs_store_wishlist');
-      const savedCart = localStorage.getItem('fbs_store_cart');
-      if (savedWish) setWishlistIds(JSON.parse(savedWish));
-      if (savedCart) setCartIds(JSON.parse(savedCart));
-    } catch {
-      // ignore storage errors
-    }
+    const readSavedItems = () => {
+      try {
+        const wishlist = JSON.parse(localStorage.getItem('fbs_store_wishlist') || '[]');
+        const cart = JSON.parse(localStorage.getItem('fbs_store_cart') || '[]');
+        if (Array.isArray(wishlist)) setWishlistIds(wishlist);
+        if (Array.isArray(cart)) setCartIds(cart);
+      } catch {
+        // Keep browsing available when browser storage is inaccessible.
+      }
+    };
+    const frame = requestAnimationFrame(readSavedItems);
+    window.addEventListener('storage', readSavedItems);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('storage', readSavedItems);
+    };
   }, [isStore]);
 
   useEffect(() => {
@@ -755,28 +793,14 @@ export function CatalogStage({
     return String(sum);
   }, [cartPlates]);
 
-  // Synchronize state when URL changes
-  useEffect(() => {
-    setViewMode(urlMode);
-  }, [urlMode]);
-
-  useEffect(() => {
-    setSearchQ(searchParams.get('q') || '');
-  }, [searchParams]);
-
-  // Lock body scroll & close on Escape when Store Drawer is open
+  useDrawerFocus('store-drawer', Boolean(drawerTab));
   useEffect(() => {
     if (!drawerTab) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDrawerTab(null);
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDrawerTab(null);
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
   }, [drawerTab]);
 
   const handleSearchSubmit = (nextQ: string | null) => {
@@ -795,7 +819,6 @@ export function CatalogStage({
 
   const handleModeChange = (modeToSet: ViewMode) => {
     if (modeToSet === viewMode) return;
-    setViewMode(modeToSet);
 
     const p = new URLSearchParams(searchParams.toString());
     if (modeToSet === 'grid') {
@@ -805,6 +828,7 @@ export function CatalogStage({
     }
     const qs = p.toString();
     startTransition(() => {
+      setViewMode(modeToSet);
       router.replace(qs ? `${currentPath}?${qs}` : currentPath, { scroll: false });
     });
   };
@@ -812,13 +836,13 @@ export function CatalogStage({
   const totalPages = Math.ceil(total / pageSize) || 1;
 
   return (
-    <div className="max-w-[1000px] mx-auto px-5 sm:px-8 lg:px-10">
+    <div className="fbs-frame fbs-catalog">
       {/* ============================================================== */}
       {/* FULL-WIDTH STAGE BAR (زر الفلاتر + بحث سريع + خيارات العرض)    */}
       {/* ============================================================== */}
       <div className="mb-5 sm:mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-3 rounded-xl sm:rounded-2xl border border-neutral-200/90 bg-white p-2.5 sm:px-3.5 sm:py-2.5 shadow-2xs">
         {/* Right/Start Group: Filter Toggle Button (Before Search Bar) + Quick Search Input */}
-        <div className="flex flex-1 items-center gap-2 sm:gap-2.5 min-w-0">
+        <div className="flex flex-1 max-sm:flex-col max-sm:items-stretch items-center gap-2 min-w-0">
           {/* 1. Filter Toggle Button — right BEFORE the Search Bar */}
           <button
             type="button"
@@ -826,7 +850,7 @@ export function CatalogStage({
             aria-expanded={isFiltersOpen}
             aria-controls="catalog-filters-panel"
             data-pf-action="toggle-filters"
-            className={`inline-flex h-9 sm:h-9.5 items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-3 sm:px-3.5 text-xs font-bold transition-all active:scale-95 shrink-0 ${
+            className={`inline-flex min-h-11 items-center justify-center gap-1.5 sm:gap-2 rounded-xl border px-3 sm:px-3.5 text-sm font-bold transition-all active:scale-95 shrink-0 ${
               isFiltersOpen
                 ? 'border-[#14243C] bg-[#14243C] text-[#D9BB81] shadow-2xs'
                 : activeFilterCount > 0
@@ -836,12 +860,12 @@ export function CatalogStage({
           >
             <SlidersHorizontal
               size={14}
-              className={isFiltersOpen ? 'text-[#D9BB81] shrink-0' : 'text-[#9E7B35] shrink-0'}
+              className={isFiltersOpen ? 'text-[#D9BB81] shrink-0' : 'text-bronze shrink-0'}
             />
             <span>الفلاتر</span>
             {activeFilterCount > 0 && (
               <span
-                className={`inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 font-norwester text-[10.5px] font-black leading-none ${
+                className={`inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 font-norwester text-xs font-black leading-none ${
                   isFiltersOpen
                     ? 'bg-[#D9BB81] text-[#14243C]'
                     : 'bg-[#14243C] text-[#D9BB81]'
@@ -858,16 +882,17 @@ export function CatalogStage({
               e.preventDefault();
               handleSearchSubmit(searchQ);
             }}
-            className="flex flex-1 items-center gap-1 sm:gap-1.5 min-w-0 md:max-w-md h-9 sm:h-9.5 rounded-xl border border-neutral-300 bg-neutral-100/90 focus-within:bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200 px-1 transition-all"
+            className="flex flex-1 items-center gap-1 sm:gap-1.5 min-w-0 md:max-w-md min-h-11 rounded-xl border border-neutral-300 bg-neutral-100/90 focus-within:bg-white focus-within:border-neutral-500 focus-within:ring-2 focus-within:ring-neutral-200 px-1 transition-all"
           >
-            <Search size={14} className="ms-1.5 sm:ms-2 text-neutral-500 shrink-0" />
+            <Search size={14} className="ms-1.5 sm:ms-2 text-neutral-600 shrink-0" />
             <input
               id="header-search-q"
               type="text"
               value={searchQ}
               onChange={(e) => setSearchQ(e.target.value)}
-              placeholder="ابحث بالحروف أو الأرقام..."
-              className="flex-1 min-w-0 bg-transparent border-0 py-1 px-1 sm:px-1.5 text-xs font-semibold text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-0"
+              aria-label="البحث بحروف اللوحة أو أرقامها"
+              placeholder="الحروف أو الأرقام"
+              className="flex-1 min-w-0 bg-transparent border-0 py-1 px-1 sm:px-1.5 text-sm font-semibold text-neutral-900 placeholder:text-neutral-600 focus:outline-none focus:ring-0"
             />
             {searchQ && (
               <button
@@ -876,7 +901,7 @@ export function CatalogStage({
                   setSearchQ('');
                   handleSearchSubmit(null);
                 }}
-                className="shrink-0 p-1 rounded-lg text-neutral-400 hover:text-rose-600 hover:bg-neutral-200/60 transition-colors"
+                className="shrink-0 p-1 rounded-lg text-neutral-600 hover:text-rose-600 hover:bg-neutral-200/60 transition-colors"
                 title="مسح البحث"
               >
                 <X size={13} />
@@ -884,7 +909,7 @@ export function CatalogStage({
             )}
             <button
               type="submit"
-              className="shrink-0 rounded-lg bg-neutral-800 hover:bg-neutral-900 text-white px-2.5 sm:px-3 py-1 text-xs font-bold transition-all active:scale-95 shadow-2xs"
+              className="shrink-0 rounded-lg bg-navy hover:bg-navy-surface text-white px-2.5 sm:px-3 py-1 text-sm font-bold transition-all active:scale-95 shadow-2xs"
             >
               بحث
             </button>
@@ -896,13 +921,14 @@ export function CatalogStage({
           {/* Option 1: Grid */}
           <button
             type="button"
+            aria-pressed={viewMode === 'grid'}
             onClick={() => handleModeChange('grid')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all ${
+            className={`flex items-center justify-center gap-1.5 rounded-lg min-h-11 px-1 sm:px-3 py-1 text-sm font-bold whitespace-nowrap transition-all ${
               viewMode === 'grid'
                 ? 'bg-[#14243C] text-[#D9BB81] shadow-2xs'
                 : 'text-neutral-600 hover:text-neutral-900 hover:bg-white'
             }`}
-            title={isFiltersOpen ? 'عرض شبكة (3 كروت)' : 'عرض شبكة (4 كروت)'}
+            title="عرض شبكة"
           >
             <LayoutGrid size={13} className="shrink-0" />
             <span>شبكة</span>
@@ -911,24 +937,26 @@ export function CatalogStage({
           {/* Option 2: Wide Card */}
           <button
             type="button"
+            aria-pressed={viewMode === 'wide'}
             onClick={() => handleModeChange('wide')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all ${
+            className={`flex items-center justify-center gap-1.5 rounded-lg min-h-11 px-1 sm:px-3 py-1 text-sm font-bold whitespace-nowrap transition-all ${
               viewMode === 'wide'
                 ? 'bg-[#14243C] text-[#D9BB81] shadow-2xs'
                 : 'text-neutral-600 hover:text-neutral-900 hover:bg-white'
             }`}
-            title="عرض كروت عريضة"
+            title="عرض بطاقات عريضة"
           >
             <RectangleHorizontal size={13} className="shrink-0" />
-            <span className="sm:hidden">كروت</span>
-            <span className="hidden sm:inline">كروت عريضة</span>
+            <span className="sm:hidden">بطاقات</span>
+            <span className="hidden sm:inline">بطاقات عريضة</span>
           </button>
 
           {/* Option 3: Table */}
           <button
             type="button"
+            aria-pressed={viewMode === 'table'}
             onClick={() => handleModeChange('table')}
-            className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all ${
+            className={`flex items-center justify-center gap-1.5 rounded-lg min-h-11 px-1 sm:px-3 py-1 text-sm font-bold whitespace-nowrap transition-all ${
               viewMode === 'table'
                 ? 'bg-[#14243C] text-[#D9BB81] shadow-2xs'
                 : 'text-neutral-600 hover:text-neutral-900 hover:bg-white'
@@ -975,7 +1003,7 @@ export function CatalogStage({
               {viewMode === 'grid' && (
                 <div
                   className={`grid grid-cols-1 sm:grid-cols-2 ${
-                    isFiltersOpen ? 'lg:grid-cols-2 xl:grid-cols-3' : 'md:grid-cols-3 lg:grid-cols-4'
+                    isFiltersOpen ? 'lg:grid-cols-2 xl:grid-cols-3' : 'md:grid-cols-3 xl:grid-cols-4'
                   } gap-3 sm:gap-3.5 lg:gap-4 items-stretch`}
                 >
                   {plates.map((plate, idx) => (
@@ -1073,11 +1101,11 @@ export function CatalogStage({
               <div className="order-1 col-span-2 inline-flex min-h-11 items-center justify-self-center gap-2.5 rounded-xl bg-[#FAF9F6] border border-[#E5E2D9] px-4 py-2 pf-type-micro text-[#14243C] shadow-2xs sm:order-2 sm:col-span-1">
                 <div className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-[#9E7B35] shrink-0" />
-                  <span className="text-neutral-500 font-semibold">المعروض:</span>
+                  <span className="text-neutral-600 font-semibold">المعروض:</span>
                   <strong className="font-norwester text-[#14243C] text-sm font-black tracking-tight">
                     {total}
                   </strong>
-                  <span className="font-bold text-[#9E7B35]">لوحة</span>
+                  <span className="font-bold text-bronze">لوحة</span>
                 </div>
 
                 <span className="h-3.5 w-px bg-[#E5E2D9]" aria-hidden="true" />
@@ -1085,7 +1113,7 @@ export function CatalogStage({
                 <div className="flex items-center gap-1 text-neutral-600 font-bold">
                   <span>صفحة</span>
                   <strong className="font-norwester text-[#14243C] font-black">{page}</strong>
-                  <span className="text-neutral-400">من</span>
+                  <span className="text-neutral-600">من</span>
                   <strong className="font-norwester text-[#14243C] font-black">{totalPages}</strong>
                 </div>
               </div>
@@ -1111,6 +1139,7 @@ export function CatalogStage({
         createPortal(
           <div
             className="fixed inset-0 z-[120]"
+            id="store-drawer"
             role="dialog"
             aria-modal="true"
             aria-label={drawerTab === 'cart' ? 'سلة الشراء المباشر' : 'قائمة اللوحات المفضلة'}
@@ -1148,7 +1177,7 @@ export function CatalogStage({
                   <button
                     type="button"
                     onClick={() => setDrawerTab(null)}
-                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E2D9] bg-[#FAF9F6] text-slate-500 hover:text-[#14243C] transition-colors"
+                    className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-[#E5E2D9] bg-[#FAF9F6] text-slate-500 hover:text-[#14243C] transition-colors"
                     aria-label="إغلاق"
                   >
                     <X size={16} />

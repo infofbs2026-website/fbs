@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { Gavel, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Pause, Play } from 'lucide-react';
 import { HeroAuctionCard } from '@/components/hero-auction-card';
 import type { MarketplacePlate } from '@/modules/marketplace/types';
 
@@ -32,15 +32,27 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
     }
   }, []);
 
-  // Ensure continuous background video playback at an energetic, dynamic speed
+  const [playing, setPlaying] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+
   useEffect(() => {
     const video = videoRef.current;
-    if (video) {
-      video.muted = true;
-      video.playbackRate = 1.15;
-      video.play().catch(() => { });
-    }
-  }, []);
+    if (!video) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      if (motion.matches) {
+        video.pause();
+        skipToRevealed();
+      } else {
+        video.muted = true;
+        video.playbackRate = 1.15;
+        void video.play().catch(() => {});
+      }
+    };
+    sync();
+    motion.addEventListener('change', sync);
+    return () => motion.removeEventListener('change', sync);
+  }, [skipToRevealed]);
 
   // Choreographed Staggered Timers - Snappy, silky entrance without empty pauses
   useEffect(() => {
@@ -88,9 +100,8 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
   const exploreAuctionsLink = (
     <Link
       href="/auctions"
-      className="pf-control group btn btn-gold h-12 min-h-[44px] w-full gap-2 px-4 text-[14px] font-bold"
+      className="pf-control group btn btn-gold h-12 min-h-[44px] w-full gap-3 px-4 text-[14px] lg:px-6 font-bold"
     >
-      <Gavel size={16} className="shrink-0 transition-transform group-hover:-rotate-12" />
       <span>استكشف المزادات<span className="hero-live-word"> الحية</span></span>
       <ArrowLeft size={16} className="shrink-0 transition-transform group-hover:-translate-x-1" />
     </Link>
@@ -114,10 +125,12 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
           <video
             ref={videoRef}
             playsInline
-            autoPlay
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onLoadedMetadata={() => setVideoReady(true)}
             loop
             muted
-            preload="metadata"
+            preload="none"
             poster="/videos/fbs-hero-poster.webp"
             style={{ objectFit: 'cover', objectPosition: 'center' }}
             className="hero-video-cover pointer-events-none select-none scale-[1.01] opacity-100"
@@ -125,9 +138,8 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
             <source src="/videos/fbs-hero-realistic-no-text.webm" type="video/webm" />
             <source src="/videos/fbs-hero-realistic-no-text.mp4" type="video/mp4" />
           </video>
-          {/* Subtle Atmospheric Overlay: Softens background highlights without dulling the 100% video vibrancy */}
           <div
-            className="absolute inset-0 pointer-events-none select-none bg-gradient-to-b from-[#060e1e]/50 via-[#050b18]/35 to-[#060e1e]/65 bg-[radial-gradient(ellipse_at_right,rgba(4,8,17,0.42),transparent_70%)]"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(4,12,26,.68),rgba(4,12,26,.45)_50%,rgba(4,12,26,.18))] lg:bg-[linear-gradient(270deg,rgba(4,12,26,.78),rgba(4,12,26,.48)_38%,rgba(4,12,26,.1)_75%)]"
             aria-hidden="true"
           />
         </div>
@@ -148,24 +160,24 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
 
         <div className="hero-grid-layout relative z-10">
           <div id="hero-content-column" className="w-full min-w-0 text-center lg:text-start">
-            <h1 className="text-[clamp(40px,3.6vw,56px)] font-bold leading-[1.25] tracking-tight text-white drop-shadow-md">
+            <h1 className="pf-type-h1 font-bold leading-[1.25] tracking-tight text-white drop-shadow-md">
               لوحتك الاستثنائية
               <br />
               <span>تبدأ من هنا</span>
             </h1>
             <p
-              className={`mt-4 text-balance text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] transition-all duration-700 ease-out ${stage >= 2
+              className={`mt-4 text-balance text-[16px] leading-[1.65] text-slate-100 drop-shadow-[0_1px_4px_#000] transition-all duration-500 ease-out ${stage >= 2
                 ? 'opacity-100 translate-y-0'
-                : 'opacity-0 translate-y-6 pointer-events-none'
+                : 'opacity-90 translate-y-2'
               }`}
             >
               اكتشف أندر لوحات المركبات في المملكة عبر المزادات المباشرة
             </p>
 
             <div
-              className={`pf-actions mx-auto mt-6 flex w-full items-center gap-2 transition-all duration-700 ease-out lg:mx-0 ${stage >= 3
+              className={`pf-actions mx-auto mt-6 flex w-full items-center gap-2 transition-all duration-500 ease-out lg:mx-0 lg:w-fit ${stage >= 3
                 ? 'opacity-100 translate-y-0'
-                : 'opacity-0 translate-y-6 pointer-events-none'
+                : 'opacity-90 translate-y-2'
               }`}
             >
               {exploreAuctionsLink}
@@ -173,9 +185,9 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
           </div>
 
           <div
-            className={`hero-live-slot relative w-full min-w-0 transition-all duration-700 ease-out empty:hidden ${stage >= 4
+            className={`hero-live-slot relative w-full min-w-0 transition-all duration-500 ease-out empty:hidden ${stage >= 4
               ? 'opacity-100 translate-y-0 scale-100'
-              : 'opacity-0 translate-y-4 scale-98 pointer-events-none'
+              : 'opacity-90 translate-y-2'
             }`}
           >
             <HeroAuctionCard
@@ -188,6 +200,20 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
             />
           </div>
         </div>
+        {videoReady && (
+          <button
+            type="button"
+            className="absolute bottom-2 left-1/2 z-10 flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-white/50 bg-navy/60 hover:bg-navy"
+            aria-label={playing ? 'إيقاف فيديو الخلفية' : 'تشغيل فيديو الخلفية'}
+            onClick={() => {
+              const video = videoRef.current;
+              if (video?.paused) void video.play().catch(() => {});
+              else video?.pause();
+            }}
+          >
+            {playing ? <Pause size={16} /> : <Play size={16} />}
+          </button>
+        )}
       </section>
     </div>
   );

@@ -260,10 +260,10 @@ export function PlateCardCountdown({ endsAt }: { endsAt?: string }) {
               : ''
           }`}
         >
-          <span className="text-[9px] sm:text-[9.5px] font-sans font-bold text-[#96722C] leading-none mb-0.5">
+          <span className="text-xs font-sans font-semibold text-ink-soft mb-1">
             {unit.label}
           </span>
-          <span className="font-norwester font-bold text-[12.5px] sm:text-[13.5px] text-[#08162B] tabular-nums leading-none tracking-tight" dir="ltr">
+          <span className="font-norwester font-bold text-base text-[#08162B] tabular-nums leading-none tracking-tight" dir="ltr">
             {unit.value}
           </span>
         </div>
@@ -318,7 +318,7 @@ export function PlateCard({
       {/* 1. Header:
           - Store mode: Plate Type (Right) & Wishlist + Cart + Share Actions (Left)
           - Auction mode: Status Badge (Right) & Plate Type + Share Action (Left) */}
-      <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-[#ECE9E2] pf-type-micro whitespace-nowrap">
+      <div className="flex flex-wrap items-center justify-between gap-1 pb-2 border-b border-[#ECE9E2] pf-type-micro whitespace-nowrap">
         {isStore ? (
           <>
             <span
@@ -432,9 +432,9 @@ export function PlateCard({
           - Store mode: السعر المطلوب (Right) + زر شراء بجانب السعر مباشرة (Left)
           - Auction mode: المزايدة الحالية + عدد المزايدات + زر دخول المزاد */}
       {isStore ? (
-        <div className="pt-2 sm:pt-2.5 border-t border-[#ECE9E2] flex items-center justify-between gap-2 min-w-0">
+        <div className="pt-2 sm:pt-2.5 border-t border-[#ECE9E2] flex flex-wrap items-center justify-between gap-2 min-w-0">
           <div className="min-w-0">
-            <span className="pf-type-micro font-semibold text-[#64748B] block leading-tight mb-0.5">
+            <span className="pf-type-micro font-semibold text-ink-soft block leading-tight mb-0.5">
               السعر المطلوب
             </span>
             <div className="flex items-baseline gap-1 text-[#14243C]" dir="rtl">
@@ -452,7 +452,7 @@ export function PlateCard({
             <button
               type="button"
               onClick={() => onBuyNow(plate)}
-              className="group/btn shrink-0 min-h-8 sm:min-h-8.5 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white pf-type-micro font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5"
+              className="group/btn shrink-0 min-h-11 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white text-sm font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5"
             >
               <ShoppingBag size={13} className="text-[#D9BB81] shrink-0" />
               <span>شراء</span>
@@ -461,7 +461,7 @@ export function PlateCard({
           ) : (
             <Link
               href={`/plates/${plate.slug}`}
-              className="group/btn shrink-0 min-h-8 sm:min-h-8.5 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white pf-type-micro font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5"
+              className="group/btn shrink-0 min-h-11 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white text-sm font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5"
             >
               <ShoppingBag size={13} className="text-[#D9BB81] shrink-0" />
               <span>شراء</span>
@@ -472,17 +472,17 @@ export function PlateCard({
       ) : (
         <div className="pt-1.5 sm:pt-2 border-t border-[#ECE9E2] flex flex-col gap-1.5">
           {/* Full-Width Countdown Chamber: Spacious, No Redundant Text */}
-          {plate.auction?.endsAt ? (
+          {(isLive || isUpcoming) && plate.auction?.endsAt ? (
             <div className="w-full rounded-[9px] bg-gradient-to-b from-[#DDE4EE] via-[#EAEFF6] to-[#F3F6FA] border border-[#94A3B8] py-1 px-1 shadow-[inset_0_2px_5px_rgba(15,23,42,0.07),0_1px_0_#ffffff]">
               <PlateCardCountdown endsAt={plate.auction.endsAt} />
             </div>
           ) : null}
 
           {/* Action Row: Price on Right (without card), CTA Button on Left */}
-          <div className="flex items-center justify-between gap-1.5 pt-0.5 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 pt-0.5 min-w-0">
             <div className="min-w-0">
-              <span className="pf-type-micro font-semibold text-[#64748B] block leading-tight mb-0.5">
-                {plate.auction ? 'المزايدة الحالية' : 'السعر المطلوب'}
+              <span className="pf-type-micro font-semibold text-ink-soft block leading-tight mb-0.5">
+                {plate.auction ? (plate.auction.bidCount ? (isLive ? 'أعلى مزايدة' : 'آخر مزايدة') : 'سعر البداية') : 'السعر المطلوب'}
               </span>
               <div className="flex items-baseline gap-1 text-[#14243C]" dir="rtl">
                 <span
@@ -497,11 +497,11 @@ export function PlateCard({
 
             <Link
               href={`/plates/${plate.slug}`}
-              className="group/btn shrink-0 min-h-8 sm:min-h-8.5 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white pf-type-micro font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5"
+              className="group/btn shrink-0 min-h-11 py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#14243C] hover:bg-[#08162B] text-white text-sm font-bold shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all inline-flex items-center justify-center gap-1.5"
             >
               <Gavel size={12} className="text-[#D9BB81] shrink-0 transition-transform duration-200 group-hover/btn:-rotate-12" />
               <span className="text-center">
-                {demo ? 'تفاصيل' : plate.auction ? 'دخول المزاد' : 'تفاصيل'}
+                {isLive ? 'دخول المزاد' : plate.auction ? 'تفاصيل المزاد' : 'تفاصيل'}
               </span>
               <ArrowLeft size={11} className="text-[#D9BB81] shrink-0 transition-transform duration-200 group-hover/btn:-translate-x-0.5" />
             </Link>
