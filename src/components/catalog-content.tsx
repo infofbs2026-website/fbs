@@ -312,6 +312,8 @@ export function CatalogContent({ initialQuery, initialResult, initialSnapshot, r
             <span className="text-[#F5E3BE] font-bold">{breadcrumbCurrent}</span>
           </nav>
 
+          {/* The auction heading and tabs share one desktop measure. */}
+          <div className={hero.introGroup} data-store={isStoreMode}>
           {/* Editorial Title & Subtitle with Clean Vertical Rhythm */}
           <div>
             <div className={hero.titleRow} data-store={isStoreMode} data-catalog-intro="title">
@@ -326,7 +328,7 @@ export function CatalogContent({ initialQuery, initialResult, initialSnapshot, r
           {/* Unified Hero Command Bar: Category Tabs + Store Wishlist/Cart Pod */}
           <div data-catalog-intro="tabs" className="mt-6 flex flex-wrap items-center justify-between gap-3">
             {/* Category Segmented Capsule */}
-            <div className="relative w-full lg:w-auto lg:min-w-[400px] max-w-xl overflow-hidden rounded-xl border border-white/15 bg-[#0d1c30] p-1">
+            <div className={`${hero.categoryTabs} relative w-full lg:w-auto lg:min-w-[400px] max-w-xl overflow-hidden rounded-xl border border-white/15 bg-[#0d1c30] p-1`}>
               <div className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#D9BB81]/65 to-transparent" />
 
               <div className="grid grid-cols-3 gap-1 w-full">
@@ -362,6 +364,7 @@ export function CatalogContent({ initialQuery, initialResult, initialSnapshot, r
               </div>
             </div>
 
+          </div>
           </div>
         </div>
       </section>
