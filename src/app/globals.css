@@ -265,7 +265,7 @@
 
   @media (min-width: 1024px) {
     .fbs-home-hero {
-      min-height: 82svh;
+      min-height: 100svh;
       padding-block-start: 96px;
     }
     .hero-grid-layout {
@@ -274,7 +274,7 @@
       justify-content: space-between;
       gap: 32px;
     }
-    .hero-grid-layout > #hero-content-column { max-width: 464px; }
+    .hero-grid-layout > #hero-content-column { max-width: 560px; }
     .hero-live-slot { flex: 0 0 clamp(336px, 29vw, 404px); }
   }
 
@@ -1354,3 +1354,80 @@ footer li a, footer a[href^="https://wa.me"] { min-block-size: 2.75rem; }
 .fbs-card-action-icon[data-active], .fbs-home-share[data-active] { color: var(--color-bronze, #795822); }
 .fbs-card-action-icon[data-active][data-card-action="favorite"] { color: #be123c; }
 .fbs-card-action-icon[data-active][data-card-action="share"], .fbs-home-share[data-active] { color: #047857; }
+
+/* Align the logo and headings with one shared row; preserve 44px link targets. */
+@media (min-width: 1024px) {
+  footer > .fbs-frame {
+    padding-block: 24px;
+  }
+  footer > .fbs-frame > .grid {
+    padding-block-end: 24px;
+    row-gap: 24px;
+  }
+  footer > .fbs-frame > .grid > div > h3 {
+    min-block-size: 44px;
+    margin-block-end: 0;
+  }
+  footer > .fbs-frame > .grid > div:first-child > p {
+    margin-block-start: 0;
+    padding-block-start: 8px;
+  }
+  footer > .fbs-frame > .border-t {
+    padding-block-start: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fbs-home-hero .fbs-hero-title {
+    font-size: clamp(2.75rem, 4.15vw, 4rem);
+    line-height: 1.22;
+  }
+  #hero-content-column > p {
+    font-size: clamp(1rem, 1.15vw, 1.125rem);
+    text-align: start;
+  }
+  #hero-content-column > .pf-actions {
+    width: min(100%, clamp(17rem, 22vw, 22rem));
+  }
+}
+
+@media (min-width: 1024px) {
+  section[aria-labelledby="participation"] ol > li + li {
+    border-inline-start: 1px solid var(--color-line);
+  }
+
+  /* Compact visual pills, with unchanged 44px pointer and keyboard targets. */
+  header > .fbs-frame :is(a[aria-label="البحث عن لوحة"], a[href="/sell-your-plate"], a[href="/login"], #header-user-menu-root > button) {
+    position: relative;
+    isolation: isolate;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  header > .fbs-frame :is(a[aria-label="البحث عن لوحة"], a[href="/sell-your-plate"], a[href="/login"], #header-user-menu-root > button)::before {
+    content: "";
+    position: absolute;
+    inset: 3px 0;
+    border-radius: inherit;
+    background: rgb(217 187 129 / 10%);
+    border: 1px solid rgb(217 187 129 / 40%);
+    backdrop-filter: blur(12px);
+    transition: background-color var(--motion-fast), border-color var(--motion-fast);
+    pointer-events: none;
+    z-index: -1;
+  }
+  header > .fbs-frame a[aria-label="البحث عن لوحة"]::before {
+    inset: 3px;
+    background: rgb(255 255 255 / 5%);
+    border-color: rgb(255 255 255 / 15%);
+  }
+  header > .fbs-frame #header-user-menu-root > button::before {
+    background: rgb(13 22 41 / 90%);
+    border-color: rgb(217 187 129 / 50%);
+  }
+  header > .fbs-frame :is(a[aria-label="البحث عن لوحة"], a[href="/sell-your-plate"], a[href="/login"], #header-user-menu-root > button):hover::before {
+    background: rgb(217 187 129 / 15%);
+    border-color: rgb(217 187 129 / 75%);
+  }
+}

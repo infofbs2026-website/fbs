@@ -172,7 +172,7 @@ export function HeroCinematic({ initialPlate, allLivePlates, pastAuctions, asOf,
                 : 'opacity-80 translate-y-3'
               }`}
             >
-              لوحات سعودية نادرة ومزادات مباشرة
+              لوحات سعودية نادرة ومزادات مباشرة<span className="hidden lg:inline"> في منصة واحدة</span>
             </p>
 
             <div
